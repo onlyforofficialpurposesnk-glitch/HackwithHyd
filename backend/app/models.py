@@ -2,6 +2,7 @@ import uuid
 from datetime import UTC, datetime
 
 from pydantic import EmailStr
+from sqlalchemy import Column, Text, UniqueConstraint
 from sqlmodel import Field, Relationship, SQLModel
 
 
@@ -52,6 +53,9 @@ class User(UserBase, table=True):
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
     hashed_password: str
     created_at: datetime | None = Field(default_factory=get_datetime_utc)
+    team_id: uuid.UUID | None = Field(
+        default=None, foreign_key="team.id", nullable=True, ondelete="SET NULL"
+    )
     items: list[Item] = Relationship(back_populates="owner", cascade_delete=True)
 
 
@@ -124,3 +128,142 @@ class TokenPayload(SQLModel):
 class NewPassword(SQLModel):
     token: str
     new_password: str = Field(min_length=8, max_length=128)
+
+
+# ---------------------------------------------------------------------------
+# FeedbackIQ
+# Every row below belongs to exactly one team. All queries filter by team_id.
+# ---------------------------------------------------------------------------
+
+CATEGORIES = (
+    "bug",
+    "feature_request",
+    "performance",
+    "ui_ux",
+    "positive",
+    "other",
+)
+SENTIMENTS = ("positive", "negative", "neutral")
+
+
+class Team(SQLModel, table=True):
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    name: str = Field(max_length=255)
+    # One Hindsight memory bank per team; never shared between teams.
+    hindsight_bank_id: str = Field(unique=True, max_length=100)
+    created_at: datetime = Field(default_factory=get_datetime_utc)
+
+
+class TeamPublic(SQLModel):
+    id: uuid.UUID
+    name: str
+    created_at: datetime
+
+
+class UploadBatch(SQLModel, table=True):
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    team_id: uuid.UUID = Field(foreign_key="team.id", index=True, ondelete="CASCADE")
+    filename: str = Field(max_length=255)
+    created_at: datetime = Field(default_factory=get_datetime_utc)
+    rows_total: int = 0
+    rows_kept: int = 0
+    rows_empty: int = 0
+    rows_junk: int = 0
+    rows_duplicate: int = 0
+    rows_bad_date: int = 0
+    rows_pii_redacted: int = 0
+    text_column: str | None = Field(default=None, max_length=255)
+    date_column: str | None = Field(default=None, max_length=255)
+
+
+class UploadBatchPublic(SQLModel):
+    id: uuid.UUID
+    filename: str
+    created_at: datetime
+    rows_total: int
+    rows_kept: int
+    rows_empty: int
+    rows_junk: int
+    rows_duplicate: int
+    rows_bad_date: int
+    rows_pii_redacted: int
+    text_column: str | None
+    date_column: str | None
+
+
+class UploadResult(SQLModel):
+    batch: UploadBatchPublic
+    warnings: list[str]
+
+
+class FeedbackCreate(SQLModel):
+    text: str = Field(min_length=1, max_length=5000)
+    source: str | None = Field(default=None, max_length=100)
+    received_at: datetime | None = None
+
+
+class Feedback(SQLModel, table=True):
+    __table_args__ = (
+        UniqueConstraint("team_id", "text_hash", name="uq_feedback_team_text"),
+    )
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    team_id: uuid.UUID = Field(foreign_key="team.id", index=True, ondelete="CASCADE")
+    batch_id: uuid.UUID | None = Field(
+        default=None, foreign_key="uploadbatch.id", index=True, ondelete="SET NULL"
+    )
+    text: str = Field(sa_column=Column(Text, nullable=False))
+    text_hash: str = Field(max_length=64)
+    source: str | None = Field(default=None, max_length=100)
+    received_at: datetime = Field(default_factory=get_datetime_utc, index=True)
+    created_at: datetime = Field(default_factory=get_datetime_utc)
+    pii_redacted: bool = False
+    # Filled by the analysis stage (Groq). None until analysed.
+    category: str | None = Field(default=None, max_length=32, index=True)
+    sentiment: str | None = Field(default=None, max_length=16, index=True)
+    analysis_status: str = Field(default="pending", max_length=16, index=True)
+
+
+class FeedbackPublic(SQLModel):
+    id: uuid.UUID
+    batch_id: uuid.UUID | None
+    text: str
+    source: str | None
+    received_at: datetime
+    created_at: datetime
+    pii_redacted: bool
+    category: str | None
+    sentiment: str | None
+    analysis_status: str
+
+
+class FeedbacksPublic(SQLModel):
+    data: list[FeedbackPublic]
+    count: int
+
+
+class ProductUpdateCreate(SQLModel):
+    title: str = Field(min_length=1, max_length=255)
+    description: str | None = Field(default=None, max_length=2000)
+    released_at: datetime
+
+
+class ProductUpdate(SQLModel, table=True):
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    team_id: uuid.UUID = Field(foreign_key="team.id", index=True, ondelete="CASCADE")
+    title: str = Field(max_length=255)
+    description: str | None = Field(default=None, max_length=2000)
+    released_at: datetime = Field(index=True)
+    created_at: datetime = Field(default_factory=get_datetime_utc)
+
+
+class ProductUpdatePublic(SQLModel):
+    id: uuid.UUID
+    title: str
+    description: str | None
+    released_at: datetime
+    created_at: datetime
+
+
+class ProductUpdatesPublic(SQLModel):
+    data: list[ProductUpdatePublic]
+    count: int

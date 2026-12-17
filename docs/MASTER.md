@@ -14,8 +14,8 @@ Feedback synthesizer for product managers. Upload feedback CSV, classify (Groq),
 - Cut for today: playbook, Band AI desktop (known risk), deployment, field-level encryption. Team deletion only if time remains.
 
 ## Architecture (fill in as built)
-- Backend routes / services:
-- Tables:
+- Backend routes / services: POST/GET /feedback, POST /feedback/upload, GET /feedback/batches, POST/GET /product-updates. services/cleaning.py (stdlib csv + dateutil, no pandas). Team scoping via deps.CurrentTeam (personal team auto-created).
+- Tables: team (hindsight_bank_id per team), feedback (unique team_id+text_hash), uploadbatch (cleaning report counts), productupdate; user.team_id.
 - Frontend pages:
 
 ## Stages and model plan
@@ -24,7 +24,7 @@ Feedback synthesizer for product managers. Upload feedback CSV, classify (Groq),
 | # | Stage | Model | Effort | Done |
 |---|-------|-------|--------|------|
 | 1 | Setup, template running, smoke tests | haiku | low | yes |
-| 2 | Data models, migrations, CSV upload and cleaning | sonnet | medium | |
+| 2 | Data models, migrations, CSV upload and cleaning | sonnet | medium | yes |
 | 3 | Groq classification (batch, retry, fallback) | sonnet | medium | |
 | 4 | Theme matching (embeddings, pgvector) | opus | high | |
 | 5 | Trends in code | sonnet | medium | |
@@ -35,6 +35,7 @@ Feedback synthesizer for product managers. Upload feedback CSV, classify (Groq),
 | 10 | README, submission text | haiku | low | |
 
 ## Status log (newest first)
+- 2026-12-17 Stage 2 done. Tables + migration d80c56d9697f. CSV cleaning: encoding fallback, delimiter from header, text/date/source column detection, HTML/invisible-char strip, PII redaction (email/phone/card) before storage, junk + duplicate removal (also across uploads), day/month-first date detection, 5 MB / 5000-row caps. Tests run on separate app_test DB (template teardown deletes all users). 71 tests pass. Open: frontend client not regenerated yet (Stage 7).
 - 2026-12-17 Stage 1 done. Hindsight Cloud key replaced (memory-scoped); retain + recall verified, test banks deleted. Groq smoke test uses reasoning_effort low (gpt-oss spends tokens on reasoning).
 - 2026-12-17 Stage 1. Installed uv + Bun, Docker via Colima. DB image switched to pgvector/pgvector:pg18 (pgvector 1.0.0 enabled), host port 5433 because 5432 is used by another local project. Migrations + admin user created; admin login verified via API. Frontend (Vite 8, Tailwind 4) renders at localhost:5173. Groq smoke test OK (openai/gpt-oss-120b). Hindsight smoke test FAILED: key is an inference-API key, needs a Hindsight Cloud key. Added backend/scripts/smoke_ai.py and hindsight-client dependency. OpenCode configured (opencode.json): Gemini gemini-3-flash-preview, backup ollama/gemma4:26b; push and .env reads denied.
 
