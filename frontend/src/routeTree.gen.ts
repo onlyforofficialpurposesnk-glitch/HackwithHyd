@@ -16,6 +16,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as LayoutIndexRouteImport } from './routes/_layout/index'
 import { Route as LayoutAdminRouteImport } from './routes/_layout/admin'
+import { Route as LayoutEvaluationRouteImport } from './routes/_layout/evaluation'
 import { Route as LayoutFeedbackRouteImport } from './routes/_layout/feedback'
 import { Route as LayoutMemoryRouteImport } from './routes/_layout/memory'
 import { Route as LayoutRecommendationsRouteImport } from './routes/_layout/recommendations'
@@ -57,6 +58,11 @@ const LayoutAdminRoute = LayoutAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => LayoutRoute,
 } as any)
+const LayoutEvaluationRoute = LayoutEvaluationRouteImport.update({
+  id: '/evaluation',
+  path: '/evaluation',
+  getParentRoute: () => LayoutRoute,
+} as any)
 const LayoutFeedbackRoute = LayoutFeedbackRouteImport.update({
   id: '/feedback',
   path: '/feedback',
@@ -95,6 +101,7 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/admin': typeof LayoutAdminRoute
+  '/evaluation': typeof LayoutEvaluationRoute
   '/feedback': typeof LayoutFeedbackRoute
   '/memory': typeof LayoutMemoryRoute
   '/recommendations': typeof LayoutRecommendationsRoute
@@ -108,6 +115,7 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/admin': typeof LayoutAdminRoute
+  '/evaluation': typeof LayoutEvaluationRoute
   '/feedback': typeof LayoutFeedbackRoute
   '/memory': typeof LayoutMemoryRoute
   '/recommendations': typeof LayoutRecommendationsRoute
@@ -124,6 +132,7 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/_layout/admin': typeof LayoutAdminRoute
+  '/_layout/evaluation': typeof LayoutEvaluationRoute
   '/_layout/feedback': typeof LayoutFeedbackRoute
   '/_layout/memory': typeof LayoutMemoryRoute
   '/_layout/recommendations': typeof LayoutRecommendationsRoute
@@ -141,6 +150,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signup'
     | '/admin'
+    | '/evaluation'
     | '/feedback'
     | '/memory'
     | '/recommendations'
@@ -154,6 +164,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signup'
     | '/admin'
+    | '/evaluation'
     | '/feedback'
     | '/memory'
     | '/recommendations'
@@ -169,6 +180,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signup'
     | '/_layout/admin'
+    | '/_layout/evaluation'
     | '/_layout/feedback'
     | '/_layout/memory'
     | '/_layout/recommendations'
@@ -237,6 +249,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutAdminRouteImport
       parentRoute: typeof LayoutRoute
     }
+    '/_layout/evaluation': {
+      id: '/_layout/evaluation'
+      path: '/evaluation'
+      fullPath: '/evaluation'
+      preLoaderRoute: typeof LayoutEvaluationRouteImport
+      parentRoute: typeof LayoutRoute
+    }
     '/_layout/feedback': {
       id: '/_layout/feedback'
       path: '/feedback'
@@ -284,6 +303,7 @@ declare module '@tanstack/react-router' {
 
 interface LayoutRouteChildren {
   LayoutAdminRoute: typeof LayoutAdminRoute
+  LayoutEvaluationRoute: typeof LayoutEvaluationRoute
   LayoutFeedbackRoute: typeof LayoutFeedbackRoute
   LayoutMemoryRoute: typeof LayoutMemoryRoute
   LayoutRecommendationsRoute: typeof LayoutRecommendationsRoute
@@ -295,6 +315,7 @@ interface LayoutRouteChildren {
 
 const LayoutRouteChildren: LayoutRouteChildren = {
   LayoutAdminRoute: LayoutAdminRoute,
+  LayoutEvaluationRoute: LayoutEvaluationRoute,
   LayoutFeedbackRoute: LayoutFeedbackRoute,
   LayoutMemoryRoute: LayoutMemoryRoute,
   LayoutRecommendationsRoute: LayoutRecommendationsRoute,

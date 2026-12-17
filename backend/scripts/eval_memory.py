@@ -12,6 +12,7 @@ agent's period-2 explanation recognises it as previously seen.
   uv run python scripts/eval_memory.py      # writes docs/EVAL.md
 """
 
+import json
 import re
 import uuid
 from datetime import UTC, datetime
@@ -146,10 +147,43 @@ def main() -> None:
 
             report = render(a, b, len(leaked), db_leak is not None, tag)
             (ROOT / "docs" / "EVAL.md").write_text(report)
+            (ROOT / "docs" / "eval.json").write_text(
+                json.dumps(
+                    as_json(a, b, len(leaked), db_leak is not None, tag), indent=2
+                )
+            )
             print(report)
         finally:
             settings.USE_MEMORY = original
             cleanup(s, teams)
+
+
+def as_json(a: dict, b: dict, leaked: int, db_leak: bool, tag: str) -> dict:
+    def side(x: dict) -> dict:
+        return {k: v for k, v in x.items() if k != "rows"}
+
+    off_by_name = {i.theme_name: i for i in b["rows"]}
+    pairs = []
+    for i in a["rows"]:
+        o = off_by_name.get(i.theme_name)
+        pairs.append(
+            {
+                "theme": i.theme_name,
+                "status": i.status,
+                "recalled": len(i.recalled),
+                "on": i.what_changed,
+                "off": o.what_changed if o else None,
+            }
+        )
+    return {
+        "run": tag,
+        "ran_at": datetime.now(UTC).isoformat(),
+        "on": side(a),
+        "off": side(b),
+        "hindsight_leaks": leaked,
+        "db_leak": db_leak,
+        "pairs": pairs,
+    }
 
 
 def pct(x: int, n: int) -> str:

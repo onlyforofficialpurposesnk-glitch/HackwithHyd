@@ -9,7 +9,7 @@ Feedback synthesizer for product managers. Upload feedback CSV, classify (Groq),
 ## Locked decisions
 - Mac only (M4 Pro). Run locally for the demo. No deployment.
 - Base: fork of fastapi/full-stack-fastapi-template. Postgres 18 + pgvector, uv, Bun, Vite, Tailwind, shadcn/ui.
-- Hindsight Cloud, one bank per team. Groq models: openai/gpt-oss-120b and qwen/qwen3-32b (fallback to each other).
+- Hindsight Cloud, one bank per team. Groq models, tried in order: openai/gpt-oss-120b, openai/gpt-oss-20b, qwen/qwen3.8-27b (each has its own free-tier quota of 100 requests/day; a model whose daily quota is used up is skipped at once).
 - Themes via fastembed (bge-small) + pgvector; Groq only names new or borderline themes.
 - Cut for today: playbook, Band AI desktop (known risk), deployment, field-level encryption. Team deletion only if time remains.
 

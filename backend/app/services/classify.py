@@ -72,6 +72,14 @@ def _model_params(model: str) -> dict:
     return {}
 
 
+def groq_models() -> list[str]:
+    """Primary, fallback, then any extra models (comma-separated), no repeats.
+    Each Groq free-tier model has its own daily request quota."""
+    chain = [settings.GROQ_MODEL_PRIMARY, settings.GROQ_MODEL_FALLBACK]
+    chain += [m.strip() for m in settings.GROQ_MODELS_EXTRA.split(",")]
+    return list(dict.fromkeys(m for m in chain if m))
+
+
 def groq_chat(model: str, system: str, user: object, max_tokens: int) -> str:
     """One JSON-mode chat completion. Returns the raw message content."""
     if not settings.GROQ_API_KEY:
@@ -95,6 +103,10 @@ def groq_chat(model: str, system: str, user: object, max_tokens: int) -> str:
     )
     if r.status_code == 429 or r.status_code >= 500:
         wait = float(r.headers.get("retry-after", "0") or 0)
+        if r.status_code == 429 and wait > 30:
+            # daily quota for this model is used up: waiting won't help,
+            # move straight to the next model
+            raise GroqError(f"limit reached for {model}, retry in {int(wait)}s")
         raise GroqError(f"retryable {r.status_code}|{wait}")
     if r.status_code >= 400:
         raise GroqError(f"Groq error {r.status_code}: {r.text[:200]}")
@@ -108,7 +120,7 @@ def groq_json(
     sleep: Callable[[float], None] = time.sleep,
 ) -> dict | None:
     """groq_chat with retry and model fallback. Returns parsed JSON or None."""
-    for model in (settings.GROQ_MODEL_PRIMARY, settings.GROQ_MODEL_FALLBACK):
+    for model in groq_models():
         for attempt in range(MAX_ATTEMPTS_PER_MODEL):
             try:
                 data = json.loads(groq_chat(model, system, user, max_tokens))
@@ -159,8 +171,7 @@ def classify_items(
     """items: (id, text). Returns labels for the ids that succeeded."""
     payload = [{"id": i, "text": t[:MAX_CHARS_PER_ITEM]} for i, t in items]
     wanted = {i for i, _ in items}
-    models = [settings.GROQ_MODEL_PRIMARY, settings.GROQ_MODEL_FALLBACK]
-    for model in models:
+    for model in groq_models():
         for attempt in range(MAX_ATTEMPTS_PER_MODEL):
             try:
                 labels = parse_labels(call(model, payload), wanted)

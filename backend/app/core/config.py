@@ -42,7 +42,8 @@ class Settings(BaseSettings):
     # FeedbackIQ external services. Keys live only in .env (never committed).
     GROQ_API_KEY: str | None = None
     GROQ_MODEL_PRIMARY: str = "openai/gpt-oss-120b"
-    GROQ_MODEL_FALLBACK: str = "qwen/qwen3-32b"
+    GROQ_MODEL_FALLBACK: str = "openai/gpt-oss-20b"
+    GROQ_MODELS_EXTRA: str = "qwen/qwen3.8-27b"
     HINDSIGHT_API_KEY: str | None = None
     HINDSIGHT_BASE_URL: str = "https://api.hindsight.vectorize.io"
     # Off = analysis skips Hindsight recall (used by the memory eval).

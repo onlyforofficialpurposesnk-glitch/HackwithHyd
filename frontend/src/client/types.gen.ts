@@ -129,6 +129,94 @@ export type Bucket = {
 };
 
 /**
+ * EvalPair
+ */
+export type EvalPair = {
+    /**
+     * Theme
+     */
+    theme: string;
+    /**
+     * Status
+     */
+    status: string;
+    /**
+     * Recalled
+     */
+    recalled: number;
+    /**
+     * On
+     */
+    on: string;
+    /**
+     * Off
+     */
+    off?: string | null;
+};
+
+/**
+ * EvalResult
+ */
+export type EvalResult = {
+    /**
+     * Run
+     */
+    run: string;
+    /**
+     * Ran At
+     */
+    ran_at: string;
+    on: EvalSide;
+    off: EvalSide;
+    /**
+     * Hindsight Leaks
+     */
+    hindsight_leaks: number;
+    /**
+     * Db Leak
+     */
+    db_leak: boolean;
+    /**
+     * Pairs
+     */
+    pairs: Array<EvalPair>;
+};
+
+/**
+ * EvalSide
+ */
+export type EvalSide = {
+    /**
+     * Insights
+     */
+    insights: number;
+    /**
+     * Recurring Themes
+     */
+    recurring_themes: number;
+    /**
+     * Recognised
+     */
+    recognised: number;
+    /**
+     * New Themes
+     */
+    new_themes: number;
+    /**
+     * New Called Seen
+     */
+    new_called_seen: number;
+    /**
+     * With Recommendation
+     */
+    with_recommendation: number;
+    /**
+     * Recalled Avg
+     */
+    recalled_avg: number;
+};
+
+/**
  * EvidenceItem
  */
 export type EvidenceItem = {
@@ -2117,6 +2205,22 @@ export type memoryRecommendationsResponses = {
 };
 
 export type memoryRecommendationsResponse = memoryRecommendationsResponses[keyof memoryRecommendationsResponses];
+
+export type memoryEvalResultsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/eval';
+};
+
+export type memoryEvalResultsResponses = {
+    /**
+     * Successful Response
+     */
+    200: EvalResult;
+};
+
+export type memoryEvalResultsResponse = memoryEvalResultsResponses[keyof memoryEvalResultsResponses];
 
 export type privateCreateUserData = {
     body: PrivateUserCreate;

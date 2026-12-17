@@ -117,3 +117,14 @@ def test_memory_endpoints_without_key(
     assert client.get(f"{API}/memory/recall?q=login", headers=h).status_code == 503
     assert client.get(f"{API}/memory/insights", headers=h).json()["count"] == 0
     assert client.get(f"{API}/recommendations", headers=h).json() == []
+
+
+def test_eval_results_endpoint(
+    client: TestClient, normal_user_token_headers: dict[str, str], tmp_path, monkeypatch
+) -> None:
+    from app.api.routes import memory as memory_routes
+
+    monkeypatch.setattr(memory_routes, "EVAL_FILE", tmp_path / "missing.json")
+    r = client.get(f"{settings.API_V1_STR}/eval", headers=normal_user_token_headers)
+    assert r.status_code == 404
+    assert client.get(f"{settings.API_V1_STR}/eval").status_code == 401

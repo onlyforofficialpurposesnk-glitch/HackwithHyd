@@ -1,5 +1,6 @@
 import {
   Brain,
+  FlaskConical,
   Home,
   Inbox,
   Lightbulb,
@@ -27,6 +28,7 @@ const baseItems: Item[] = [
   { icon: Brain, title: "Memory", path: "/memory" },
   { icon: Lightbulb, title: "Recommendations", path: "/recommendations" },
   { icon: Rocket, title: "Product updates", path: "/updates" },
+  { icon: FlaskConical, title: "Evaluation", path: "/evaluation" },
 ]
 
 export function AppSidebar() {

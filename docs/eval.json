@@ -1,0 +1,68 @@
+{
+  "run": "f06952",
+  "ran_at": "2026-12-17T16:49:00+00:00",
+  "on": {
+    "insights": 6,
+    "recognised": 2,
+    "recurring_themes": 3,
+    "new_called_seen": 0,
+    "new_themes": 3,
+    "recalled_avg": 5.0,
+    "with_recommendation": 6
+  },
+  "off": {
+    "insights": 7,
+    "recognised": 0,
+    "recurring_themes": 4,
+    "new_called_seen": 0,
+    "new_themes": 3,
+    "recalled_avg": 0.0,
+    "with_recommendation": 7
+  },
+  "hindsight_leaks": 0,
+  "db_leak": false,
+  "pairs": [
+    {
+      "theme": "Slow Login On Mobile",
+      "status": "recurring",
+      "recalled": 5,
+      "on": "This issue was seen before; previously there were 4 negative reports, now 14 new reports were added in this upload, bringing the total to 18, indicating a rise in frequency.",
+      "off": null
+    },
+    {
+      "theme": "PDF Export Crashes",
+      "status": "recurring",
+      "recalled": 5,
+      "on": "This issue has been seen before; previously there were 3 total reports, and now there are 6 total reports with 3 new reports in the latest upload, indicating the problem is recurring and unchanged in negative share.",
+      "off": "This is the first time PDF Export Crashes have been seen. In the latest upload there are 3 new reports, bringing the total to 6, and the negative share remains at 1.0, indicating a recurring issue over the past period."
+    },
+    {
+      "theme": "Inaccurate Search Results",
+      "status": "too_little_data",
+      "recalled": 5,
+      "on": "This is the first time the theme 'Inaccurate Search Results' has been seen. Three new reports were uploaded, bringing the total to three, but the data is flagged as too little to establish a trend.",
+      "off": null
+    },
+    {
+      "theme": "Charts Display Quality",
+      "status": "too_little_data",
+      "recalled": 5,
+      "on": "This is the first time the theme 'Charts Display Quality' has been seen. Two reports were received in this upload, both positive, and there is no negative share. Data is too limited to identify a trend.",
+      "off": null
+    },
+    {
+      "theme": "Dark Mode Availability",
+      "status": "new",
+      "recalled": 5,
+      "on": "This is not the first time dark mode has been reported; previously there were 2 reports and now an additional report brings the total to 3. The current period shows a negative share of 1.0, up from 0 in the previous period. Data is limited but indicates continued interest.",
+      "off": null
+    },
+    {
+      "theme": "Quoted Search Fails",
+      "status": "new",
+      "recalled": 5,
+      "on": "This is the first time the 'Quoted Search Fails' issue has been seen. One report was received in this upload, making the total reports 1, and it is negative (current_negative_share 1.0).",
+      "off": null
+    }
+  ]
+}

@@ -1,11 +1,13 @@
+import json
 import uuid
+from pathlib import Path
 from typing import Any
 
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel
 from sqlmodel import col, func, select
 
-from app.api.deps import CurrentTeam, SessionDep
+from app.api.deps import CurrentTeam, CurrentUser, SessionDep
 from app.core.config import settings
 from app.models import Feedback, Insight, InsightPublic, InsightsPublic
 from app.services.memory import hindsight_client, recall_memories
@@ -173,3 +175,42 @@ def recommendations(session: SessionDep, team: CurrentTeam) -> Any:
         )
     out.sort(key=lambda r: order.get(r.status, 3))
     return out
+
+
+EVAL_FILE = Path(__file__).resolve().parents[4] / "docs" / "eval.json"
+
+
+class EvalSide(BaseModel):
+    insights: int
+    recurring_themes: int
+    recognised: int
+    new_themes: int
+    new_called_seen: int
+    with_recommendation: int
+    recalled_avg: float
+
+
+class EvalPair(BaseModel):
+    theme: str
+    status: str
+    recalled: int
+    on: str
+    off: str | None = None
+
+
+class EvalResult(BaseModel):
+    run: str
+    ran_at: str
+    on: EvalSide
+    off: EvalSide
+    hindsight_leaks: int
+    db_leak: bool
+    pairs: list[EvalPair]
+
+
+@router.get("/eval", response_model=EvalResult)
+def eval_results(_: CurrentUser) -> Any:
+    """Latest memory ON vs OFF eval (written by scripts/eval_memory.py)."""
+    if not EVAL_FILE.exists():
+        raise HTTPException(404, "No eval yet. Run backend/scripts/eval_memory.py")
+    return json.loads(EVAL_FILE.read_text())
