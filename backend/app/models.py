@@ -221,6 +221,9 @@ class Feedback(SQLModel, table=True):
     category: str | None = Field(default=None, max_length=32, index=True)
     sentiment: str | None = Field(default=None, max_length=16, index=True)
     analysis_status: str = Field(default="pending", max_length=16, index=True)
+    # Short problem phrase from the LLM, e.g. "slow login on mobile".
+    issue: str | None = Field(default=None, max_length=120)
+    analysed_at: datetime | None = None
 
 
 class FeedbackPublic(SQLModel):
@@ -234,6 +237,7 @@ class FeedbackPublic(SQLModel):
     category: str | None
     sentiment: str | None
     analysis_status: str
+    issue: str | None
 
 
 class FeedbacksPublic(SQLModel):
@@ -267,3 +271,11 @@ class ProductUpdatePublic(SQLModel):
 class ProductUpdatesPublic(SQLModel):
     data: list[ProductUpdatePublic]
     count: int
+
+
+class AnalysisStatus(SQLModel):
+    pending: int
+    processing: int
+    done: int
+    failed: int
+    running: bool

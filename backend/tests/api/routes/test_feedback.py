@@ -76,3 +76,13 @@ def test_product_updates(
     )
     r = client.get(f"{API}/product-updates/", headers=h)
     assert r.json()["count"] >= 1 and r.json()["data"][0]["title"] == "Faster login"
+
+
+def test_analysis_status_endpoint(
+    client: TestClient, superuser_token_headers: dict[str, str]
+) -> None:
+    h = superuser_token_headers
+    r = client.get(f"{API}/feedback/analysis", headers=h)
+    assert r.status_code == 200 and r.json()["pending"] >= 1
+    r = client.post(f"{API}/feedback/analysis", headers=h)
+    assert r.status_code == 202 and set(r.json()) >= {"pending", "done", "failed"}

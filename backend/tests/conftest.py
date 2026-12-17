@@ -75,3 +75,13 @@ def normal_user_token_headers(client: TestClient, db: Session) -> dict[str, str]
     return authentication_token_from_email(
         client=client, email=settings.EMAIL_TEST_USER, db=db
     )
+
+
+@pytest.fixture(autouse=True)
+def no_live_llm(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Tests never call Groq or Hindsight for real."""
+    import app.api.routes.feedback as feedback_routes
+
+    monkeypatch.setattr(feedback_routes, "run_analysis_job", lambda team_id: None)
+    monkeypatch.setattr(settings, "GROQ_API_KEY", None)
+    monkeypatch.setattr(settings, "HINDSIGHT_API_KEY", None)

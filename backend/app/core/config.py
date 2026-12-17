@@ -39,6 +39,13 @@ class Settings(BaseSettings):
                 return database_url.replace(scheme, "postgresql+psycopg://", 1)
         return database_url
 
+    # FeedbackIQ external services. Keys live only in .env (never committed).
+    GROQ_API_KEY: str | None = None
+    GROQ_MODEL_PRIMARY: str = "openai/gpt-oss-120b"
+    GROQ_MODEL_FALLBACK: str = "qwen/qwen3-32b"
+    HINDSIGHT_API_KEY: str | None = None
+    HINDSIGHT_BASE_URL: str = "https://api.hindsight.vectorize.io"
+
     SMTP_TLS: bool = True
     SMTP_SSL: bool = False
     SMTP_PORT: int = 587

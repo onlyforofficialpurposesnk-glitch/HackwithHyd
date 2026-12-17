@@ -2,14 +2,15 @@ import uuid
 from datetime import datetime
 from typing import Any
 
-from fastapi import APIRouter, HTTPException, Query, UploadFile
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Query, UploadFile
 from sqlalchemy.dialects.postgresql import insert
-from sqlmodel import col, func, select
+from sqlmodel import col, func, select, update
 
 from app.api.deps import CurrentTeam, SessionDep
 from app.models import (
     CATEGORIES,
     SENTIMENTS,
+    AnalysisStatus,
     Feedback,
     FeedbackCreate,
     FeedbackPublic,
@@ -18,6 +19,7 @@ from app.models import (
     UploadBatchPublic,
     UploadResult,
 )
+from app.services.classify import is_running, run_analysis_job
 from app.services.cleaning import CsvError, clean_csv, clean_single
 
 router = APIRouter(prefix="/feedback", tags=["feedback"])
@@ -28,7 +30,11 @@ MAX_UPLOAD_ROWS = 5000
 
 @router.post("/", response_model=FeedbackPublic, status_code=201)
 def create_feedback(
-    session: SessionDep, team: CurrentTeam, feedback_in: FeedbackCreate
+    session: SessionDep,
+    team: CurrentTeam,
+    feedback_in: FeedbackCreate,
+    background: BackgroundTasks,
+    analyse: bool = True,
 ) -> Any:
     """Add one feedback item by hand."""
     row, reason = clean_single(feedback_in.text)
@@ -53,12 +59,18 @@ def create_feedback(
     session.add(fb)
     session.commit()
     session.refresh(fb)
+    if analyse:
+        background.add_task(run_analysis_job, team.id)
     return fb
 
 
 @router.post("/upload", response_model=UploadResult, status_code=201)
 async def upload_feedback(
-    session: SessionDep, team: CurrentTeam, file: UploadFile
+    session: SessionDep,
+    team: CurrentTeam,
+    file: UploadFile,
+    background: BackgroundTasks,
+    analyse: bool = True,
 ) -> Any:
     """Upload a CSV of feedback. Messy files are cleaned; the response says
     exactly what was kept and what was dropped, and why."""
@@ -122,6 +134,8 @@ async def upload_feedback(
     session.add(batch)
     session.commit()
     session.refresh(batch)
+    if analyse and kept:
+        background.add_task(run_analysis_job, team.id)
     return UploadResult(
         batch=UploadBatchPublic.model_validate(batch), warnings=report.warnings
     )
@@ -183,3 +197,47 @@ def list_batches(session: SessionDep, team: CurrentTeam) -> Any:
         .where(UploadBatch.team_id == team.id)
         .order_by(col(UploadBatch.created_at).desc())
     ).all()
+
+
+def _status(session: SessionDep, team_id: uuid.UUID) -> AnalysisStatus:
+    rows = session.exec(
+        select(Feedback.analysis_status, func.count())
+        .where(Feedback.team_id == team_id)
+        .group_by(Feedback.analysis_status)
+    ).all()
+    counts = dict(rows)
+    return AnalysisStatus(
+        pending=counts.get("pending", 0),
+        processing=counts.get("processing", 0),
+        done=counts.get("done", 0),
+        failed=counts.get("failed", 0),
+        running=is_running(team_id),
+    )
+
+
+@router.get("/analysis", response_model=AnalysisStatus)
+def analysis_status(session: SessionDep, team: CurrentTeam) -> Any:
+    """How much of this team's feedback has been classified."""
+    return _status(session, team.id)
+
+
+@router.post("/analysis", response_model=AnalysisStatus, status_code=202)
+def start_analysis(
+    session: SessionDep,
+    team: CurrentTeam,
+    background: BackgroundTasks,
+    retry_failed: bool = True,
+) -> Any:
+    """Classify everything still pending. Also re-queues failed rows, and rows
+    left in "processing" by a server restart, when no job is running."""
+    if not is_running(team.id):
+        stuck = ["processing"] + (["failed"] if retry_failed else [])
+        session.exec(
+            update(Feedback)
+            .where(Feedback.team_id == team.id)
+            .where(col(Feedback.analysis_status).in_(stuck))
+            .values(analysis_status="pending")
+        )
+        session.commit()
+        background.add_task(run_analysis_job, team.id)
+    return _status(session, team.id)
