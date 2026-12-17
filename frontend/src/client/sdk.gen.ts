@@ -2,7 +2,7 @@
 
 import { type Client, formDataBodySerializer, type Options as Options2, type TDataShape, urlSearchParamsBodySerializer } from './client';
 import { client } from './client.gen';
-import type { feedbackAnalysisStatusData, feedbackAnalysisStatusResponses, feedbackCreateFeedbackData, feedbackCreateFeedbackErrors, feedbackCreateFeedbackResponses, feedbackListBatchesData, feedbackListBatchesResponses, feedbackListFeedbackData, feedbackListFeedbackErrors, feedbackListFeedbackResponses, feedbackStartAnalysisData, feedbackStartAnalysisErrors, feedbackStartAnalysisResponses, feedbackUploadFeedbackData, feedbackUploadFeedbackErrors, feedbackUploadFeedbackResponses, insightsAnalyticsData, insightsAnalyticsResponses, insightsTrendsData, insightsTrendsErrors, insightsTrendsResponses, insightsUpdateImpactData, insightsUpdateImpactErrors, insightsUpdateImpactResponses, itemsCreateItemData, itemsCreateItemErrors, itemsCreateItemResponses, itemsDeleteItemData, itemsDeleteItemErrors, itemsDeleteItemResponses, itemsReadItemData, itemsReadItemErrors, itemsReadItemResponses, itemsReadItemsData, itemsReadItemsErrors, itemsReadItemsResponses, itemsUpdateItemData, itemsUpdateItemErrors, itemsUpdateItemResponses, loginLoginAccessTokenData, loginLoginAccessTokenErrors, loginLoginAccessTokenResponses, loginRecoverPasswordData, loginRecoverPasswordErrors, loginRecoverPasswordHtmlContentData, loginRecoverPasswordHtmlContentErrors, loginRecoverPasswordHtmlContentResponses, loginRecoverPasswordResponses, loginResetPasswordData, loginResetPasswordErrors, loginResetPasswordResponses, loginTestTokenData, loginTestTokenResponses, memoryListInsightsData, memoryListInsightsErrors, memoryListInsightsResponses, memoryMemoryRecallData, memoryMemoryRecallErrors, memoryMemoryRecallResponses, memoryMemoryReflectData, memoryMemoryReflectErrors, memoryMemoryReflectResponses, memoryMemoryStatusData, memoryMemoryStatusResponses, memoryRecommendationsData, memoryRecommendationsResponses, privateCreateUserData, privateCreateUserErrors, privateCreateUserResponses, productUpdatesCreateProductUpdateData, productUpdatesCreateProductUpdateErrors, productUpdatesCreateProductUpdateResponses, productUpdatesListProductUpdatesData, productUpdatesListProductUpdatesResponses, themesListThemesData, themesListThemesResponses, usersCreateUserData, usersCreateUserErrors, usersCreateUserResponses, usersDeleteUserData, usersDeleteUserErrors, usersDeleteUserMeData, usersDeleteUserMeResponses, usersDeleteUserResponses, usersReadUserByIdData, usersReadUserByIdErrors, usersReadUserByIdResponses, usersReadUserMeData, usersReadUserMeResponses, usersReadUsersData, usersReadUsersErrors, usersReadUsersResponses, usersRegisterUserData, usersRegisterUserErrors, usersRegisterUserResponses, usersUpdatePasswordMeData, usersUpdatePasswordMeErrors, usersUpdatePasswordMeResponses, usersUpdateUserData, usersUpdateUserErrors, usersUpdateUserMeData, usersUpdateUserMeErrors, usersUpdateUserMeResponses, usersUpdateUserResponses, utilsHealthCheckData, utilsHealthCheckResponses, utilsTestEmailData, utilsTestEmailErrors, utilsTestEmailResponses } from './types.gen';
+import type { feedbackAnalysisStatusData, feedbackAnalysisStatusResponses, feedbackCreateFeedbackData, feedbackCreateFeedbackErrors, feedbackCreateFeedbackResponses, feedbackListBatchesData, feedbackListBatchesResponses, feedbackListFeedbackData, feedbackListFeedbackErrors, feedbackListFeedbackResponses, feedbackStartAnalysisData, feedbackStartAnalysisErrors, feedbackStartAnalysisResponses, feedbackUploadFeedbackData, feedbackUploadFeedbackErrors, feedbackUploadFeedbackResponses, insightsAnalyticsData, insightsAnalyticsResponses, insightsTrendsData, insightsTrendsErrors, insightsTrendsResponses, insightsUpdateImpactData, insightsUpdateImpactErrors, insightsUpdateImpactResponses, loginLoginAccessTokenData, loginLoginAccessTokenErrors, loginLoginAccessTokenResponses, loginRecoverPasswordData, loginRecoverPasswordErrors, loginRecoverPasswordHtmlContentData, loginRecoverPasswordHtmlContentErrors, loginRecoverPasswordHtmlContentResponses, loginRecoverPasswordResponses, loginResetPasswordData, loginResetPasswordErrors, loginResetPasswordResponses, loginTestTokenData, loginTestTokenResponses, memoryListInsightsData, memoryListInsightsErrors, memoryListInsightsResponses, memoryMemoryRecallData, memoryMemoryRecallErrors, memoryMemoryRecallResponses, memoryMemoryReflectData, memoryMemoryReflectErrors, memoryMemoryReflectResponses, memoryMemoryStatusData, memoryMemoryStatusResponses, memoryRecommendationsData, memoryRecommendationsResponses, productUpdatesCreateProductUpdateData, productUpdatesCreateProductUpdateErrors, productUpdatesCreateProductUpdateResponses, productUpdatesListProductUpdatesData, productUpdatesListProductUpdatesResponses, themesListThemesData, themesListThemesResponses, usersCreateUserData, usersCreateUserErrors, usersCreateUserResponses, usersDeleteUserData, usersDeleteUserErrors, usersDeleteUserMeData, usersDeleteUserMeResponses, usersDeleteUserResponses, usersReadUserByIdData, usersReadUserByIdErrors, usersReadUserByIdResponses, usersReadUserMeData, usersReadUserMeResponses, usersReadUsersData, usersReadUsersErrors, usersReadUsersResponses, usersRegisterUserData, usersRegisterUserErrors, usersRegisterUserResponses, usersUpdatePasswordMeData, usersUpdatePasswordMeErrors, usersUpdatePasswordMeResponses, usersUpdateUserData, usersUpdateUserErrors, usersUpdateUserMeData, usersUpdateUserMeErrors, usersUpdateUserMeResponses, usersUpdateUserResponses, utilsHealthCheckData, utilsHealthCheckResponses, utilsTestEmailData, utilsTestEmailErrors, utilsTestEmailResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -284,86 +284,6 @@ export class UtilsService {
     }
 }
 
-export class ItemsService {
-    /**
-     * Read Items
-     *
-     * Retrieve items.
-     */
-    public static readItems<ThrowOnError extends boolean = true>(options?: Options<itemsReadItemsData, ThrowOnError>) {
-        return (options?.client ?? client).get<itemsReadItemsResponses, itemsReadItemsErrors, ThrowOnError>({
-            responseType: 'json',
-            security: [{ scheme: 'bearer', type: 'http' }],
-            url: '/api/v1/items/',
-            ...options
-        });
-    }
-    
-    /**
-     * Create Item
-     *
-     * Create new item.
-     */
-    public static createItem<ThrowOnError extends boolean = true>(options: Options<itemsCreateItemData, ThrowOnError>) {
-        return (options.client ?? client).post<itemsCreateItemResponses, itemsCreateItemErrors, ThrowOnError>({
-            responseType: 'json',
-            security: [{ scheme: 'bearer', type: 'http' }],
-            url: '/api/v1/items/',
-            ...options,
-            headers: {
-                'Content-Type': 'application/json',
-                ...options.headers
-            }
-        });
-    }
-    
-    /**
-     * Delete Item
-     *
-     * Delete an item.
-     */
-    public static deleteItem<ThrowOnError extends boolean = true>(options: Options<itemsDeleteItemData, ThrowOnError>) {
-        return (options.client ?? client).delete<itemsDeleteItemResponses, itemsDeleteItemErrors, ThrowOnError>({
-            responseType: 'json',
-            security: [{ scheme: 'bearer', type: 'http' }],
-            url: '/api/v1/items/{id}',
-            ...options
-        });
-    }
-    
-    /**
-     * Read Item
-     *
-     * Get item by ID.
-     */
-    public static readItem<ThrowOnError extends boolean = true>(options: Options<itemsReadItemData, ThrowOnError>) {
-        return (options.client ?? client).get<itemsReadItemResponses, itemsReadItemErrors, ThrowOnError>({
-            responseType: 'json',
-            security: [{ scheme: 'bearer', type: 'http' }],
-            url: '/api/v1/items/{id}',
-            ...options
-        });
-    }
-    
-    /**
-     * Update Item
-     *
-     * Update an item.
-     */
-    public static updateItem<ThrowOnError extends boolean = true>(options: Options<itemsUpdateItemData, ThrowOnError>) {
-        return (options.client ?? client).put<itemsUpdateItemResponses, itemsUpdateItemErrors, ThrowOnError>({
-            responseType: 'json',
-            security: [{ scheme: 'bearer', type: 'http' }],
-            url: '/api/v1/items/{id}',
-            ...options,
-            headers: {
-                'Content-Type': 'application/json',
-                ...options.headers
-            }
-        });
-    }
-}
-
 export class FeedbackService {
     /**
      * List Feedback
@@ -630,25 +550,6 @@ export class MemoryService {
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/api/v1/recommendations',
             ...options
-        });
-    }
-}
-
-export class PrivateService {
-    /**
-     * Create User
-     *
-     * Create a new user.
-     */
-    public static createUser<ThrowOnError extends boolean = true>(options: Options<privateCreateUserData, ThrowOnError>) {
-        return (options.client ?? client).post<privateCreateUserResponses, privateCreateUserErrors, ThrowOnError>({
-            responseType: 'json',
-            url: '/api/v1/private/users/',
-            ...options,
-            headers: {
-                'Content-Type': 'application/json',
-                ...options.headers
-            }
         });
     }
 }

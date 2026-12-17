@@ -21,7 +21,7 @@ from sqlmodel import Session, delete
 from app.core.config import settings
 from app.core.db import engine, init_db
 from app.main import app
-from app.models import Feedback, Item, ProductUpdate, Team, Theme, UploadBatch, User
+from app.models import Feedback, ProductUpdate, Team, Theme, UploadBatch, User
 from tests.utils.user import authentication_token_from_email
 from tests.utils.utils import get_superuser_token_headers
 
@@ -54,7 +54,7 @@ def db() -> Generator[Session]:
     with Session(engine) as session:
         init_db(session)
         yield session
-        for model in (Feedback, Theme, UploadBatch, ProductUpdate, Item, User, Team):
+        for model in (Feedback, Theme, UploadBatch, ProductUpdate, User, Team):
             session.execute(delete(model))
         session.commit()
 

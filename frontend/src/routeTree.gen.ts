@@ -17,7 +17,6 @@ import { Route as SignupRouteImport } from './routes/signup'
 import { Route as LayoutIndexRouteImport } from './routes/_layout/index'
 import { Route as LayoutAdminRouteImport } from './routes/_layout/admin'
 import { Route as LayoutFeedbackRouteImport } from './routes/_layout/feedback'
-import { Route as LayoutItemsRouteImport } from './routes/_layout/items'
 import { Route as LayoutMemoryRouteImport } from './routes/_layout/memory'
 import { Route as LayoutRecommendationsRouteImport } from './routes/_layout/recommendations'
 import { Route as LayoutSettingsRouteImport } from './routes/_layout/settings'
@@ -63,11 +62,6 @@ const LayoutFeedbackRoute = LayoutFeedbackRouteImport.update({
   path: '/feedback',
   getParentRoute: () => LayoutRoute,
 } as any)
-const LayoutItemsRoute = LayoutItemsRouteImport.update({
-  id: '/items',
-  path: '/items',
-  getParentRoute: () => LayoutRoute,
-} as any)
 const LayoutMemoryRoute = LayoutMemoryRouteImport.update({
   id: '/memory',
   path: '/memory',
@@ -102,7 +96,6 @@ export interface FileRoutesByFullPath {
   '/signup': typeof SignupRoute
   '/admin': typeof LayoutAdminRoute
   '/feedback': typeof LayoutFeedbackRoute
-  '/items': typeof LayoutItemsRoute
   '/memory': typeof LayoutMemoryRoute
   '/recommendations': typeof LayoutRecommendationsRoute
   '/settings': typeof LayoutSettingsRoute
@@ -116,7 +109,6 @@ export interface FileRoutesByTo {
   '/signup': typeof SignupRoute
   '/admin': typeof LayoutAdminRoute
   '/feedback': typeof LayoutFeedbackRoute
-  '/items': typeof LayoutItemsRoute
   '/memory': typeof LayoutMemoryRoute
   '/recommendations': typeof LayoutRecommendationsRoute
   '/settings': typeof LayoutSettingsRoute
@@ -133,7 +125,6 @@ export interface FileRoutesById {
   '/signup': typeof SignupRoute
   '/_layout/admin': typeof LayoutAdminRoute
   '/_layout/feedback': typeof LayoutFeedbackRoute
-  '/_layout/items': typeof LayoutItemsRoute
   '/_layout/memory': typeof LayoutMemoryRoute
   '/_layout/recommendations': typeof LayoutRecommendationsRoute
   '/_layout/settings': typeof LayoutSettingsRoute
@@ -151,7 +142,6 @@ export interface FileRouteTypes {
     | '/signup'
     | '/admin'
     | '/feedback'
-    | '/items'
     | '/memory'
     | '/recommendations'
     | '/settings'
@@ -165,7 +155,6 @@ export interface FileRouteTypes {
     | '/signup'
     | '/admin'
     | '/feedback'
-    | '/items'
     | '/memory'
     | '/recommendations'
     | '/settings'
@@ -181,7 +170,6 @@ export interface FileRouteTypes {
     | '/signup'
     | '/_layout/admin'
     | '/_layout/feedback'
-    | '/_layout/items'
     | '/_layout/memory'
     | '/_layout/recommendations'
     | '/_layout/settings'
@@ -256,13 +244,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutFeedbackRouteImport
       parentRoute: typeof LayoutRoute
     }
-    '/_layout/items': {
-      id: '/_layout/items'
-      path: '/items'
-      fullPath: '/items'
-      preLoaderRoute: typeof LayoutItemsRouteImport
-      parentRoute: typeof LayoutRoute
-    }
     '/_layout/memory': {
       id: '/_layout/memory'
       path: '/memory'
@@ -304,7 +285,6 @@ declare module '@tanstack/react-router' {
 interface LayoutRouteChildren {
   LayoutAdminRoute: typeof LayoutAdminRoute
   LayoutFeedbackRoute: typeof LayoutFeedbackRoute
-  LayoutItemsRoute: typeof LayoutItemsRoute
   LayoutMemoryRoute: typeof LayoutMemoryRoute
   LayoutRecommendationsRoute: typeof LayoutRecommendationsRoute
   LayoutSettingsRoute: typeof LayoutSettingsRoute
@@ -316,7 +296,6 @@ interface LayoutRouteChildren {
 const LayoutRouteChildren: LayoutRouteChildren = {
   LayoutAdminRoute: LayoutAdminRoute,
   LayoutFeedbackRoute: LayoutFeedbackRoute,
-  LayoutItemsRoute: LayoutItemsRoute,
   LayoutMemoryRoute: LayoutMemoryRoute,
   LayoutRecommendationsRoute: LayoutRecommendationsRoute,
   LayoutSettingsRoute: LayoutSettingsRoute,

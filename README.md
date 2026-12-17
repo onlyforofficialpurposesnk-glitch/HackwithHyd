@@ -79,7 +79,7 @@ Then in the UI:
 
 ```bash
 cd backend
-FASTAPI_ENV=development uv run pytest          # uses a separate app_test database
+FASTAPI_ENV=development uv run pytest          # 77 tests, separate app_test database
 uv run python scripts/eval_memory.py           # memory ON vs OFF + isolation → docs/EVAL.md
 ```
 
@@ -104,4 +104,4 @@ The memory eval loads the same two periods into two fresh teams with separate ne
 
 - [docs/MASTER.md](docs/MASTER.md): decisions, architecture, stage log
 - [docs/EVAL.md](docs/EVAL.md): memory eval results
-- [docs/TEMPLATE_README.md](docs/TEMPLATE_README.md): the original FastAPI full-stack template README (MIT), which this project is built on
+- Built on [fastapi/full-stack-fastapi-template](https://github.com/fastapi/full-stack-fastapi-template) (MIT, see LICENSE). Template-only parts (demo Items feature, CI workflows, deployment docs, e2e tests, email-template sources) were removed.
