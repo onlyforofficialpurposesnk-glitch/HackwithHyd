@@ -5,6 +5,82 @@ export type ClientOptions = {
 };
 
 /**
+ * AnalysisStatus
+ */
+export type AnalysisStatus = {
+    /**
+     * Pending
+     */
+    pending: number;
+    /**
+     * Processing
+     */
+    processing: number;
+    /**
+     * Done
+     */
+    done: number;
+    /**
+     * Failed
+     */
+    failed: number;
+    /**
+     * Running
+     */
+    running: boolean;
+};
+
+/**
+ * Analytics
+ */
+export type Analytics = {
+    /**
+     * Total
+     */
+    total: number;
+    /**
+     * By Category
+     */
+    by_category: {
+        [key: string]: number;
+    };
+    /**
+     * By Sentiment
+     */
+    by_sentiment: {
+        [key: string]: number;
+    };
+    /**
+     * By Status
+     */
+    by_status: {
+        [key: string]: number;
+    };
+    /**
+     * Themes
+     */
+    themes: number;
+    /**
+     * First Date
+     */
+    first_date: string | null;
+    /**
+     * Last Date
+     */
+    last_date: string | null;
+};
+
+/**
+ * Body_feedback-upload_feedback
+ */
+export type Body_feedback_upload_feedback = {
+    /**
+     * File
+     */
+    file: Blob | File;
+};
+
+/**
  * Body_login-login_access_token
  */
 export type Body_login_login_access_token = {
@@ -35,6 +111,128 @@ export type Body_login_login_access_token = {
 };
 
 /**
+ * Bucket
+ */
+export type Bucket = {
+    /**
+     * Start
+     */
+    start: string;
+    /**
+     * Count
+     */
+    count: number;
+    /**
+     * Negative
+     */
+    negative: number;
+};
+
+/**
+ * EvidenceItem
+ */
+export type EvidenceItem = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Text
+     */
+    text: string;
+    /**
+     * Sentiment
+     */
+    sentiment: string | null;
+};
+
+/**
+ * FeedbackCreate
+ */
+export type FeedbackCreate = {
+    /**
+     * Text
+     */
+    text: string;
+    /**
+     * Source
+     */
+    source?: string | null;
+    /**
+     * Received At
+     */
+    received_at?: string | null;
+};
+
+/**
+ * FeedbackPublic
+ */
+export type FeedbackPublic = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Batch Id
+     */
+    batch_id: string | null;
+    /**
+     * Text
+     */
+    text: string;
+    /**
+     * Source
+     */
+    source: string | null;
+    /**
+     * Received At
+     */
+    received_at: string;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Pii Redacted
+     */
+    pii_redacted: boolean;
+    /**
+     * Category
+     */
+    category: string | null;
+    /**
+     * Sentiment
+     */
+    sentiment: string | null;
+    /**
+     * Analysis Status
+     */
+    analysis_status: string;
+    /**
+     * Issue
+     */
+    issue: string | null;
+    /**
+     * Theme Id
+     */
+    theme_id: string | null;
+};
+
+/**
+ * FeedbacksPublic
+ */
+export type FeedbacksPublic = {
+    /**
+     * Data
+     */
+    data: Array<FeedbackPublic>;
+    /**
+     * Count
+     */
+    count: number;
+};
+
+/**
  * HTTPValidationError
  */
 export type HTTPValidationError = {
@@ -42,6 +240,185 @@ export type HTTPValidationError = {
      * Detail
      */
     detail?: Array<ValidationError>;
+};
+
+/**
+ * ImpactReport
+ */
+export type ImpactReport = {
+    /**
+     * Update Id
+     */
+    update_id: string;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Released At
+     */
+    released_at: string;
+    /**
+     * Window Days
+     */
+    window_days: number;
+    /**
+     * Before Days
+     */
+    before_days: number;
+    /**
+     * After Days
+     */
+    after_days: number;
+    overall: ImpactRow;
+    /**
+     * Themes
+     */
+    themes: Array<ImpactRow>;
+    /**
+     * Note
+     */
+    note: string;
+};
+
+/**
+ * ImpactRow
+ */
+export type ImpactRow = {
+    /**
+     * Theme Id
+     */
+    theme_id: string | null;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Before
+     */
+    before: number;
+    /**
+     * After
+     */
+    after: number;
+    /**
+     * Before Per Day
+     */
+    before_per_day: number;
+    /**
+     * After Per Day
+     */
+    after_per_day: number;
+    /**
+     * Before Negative Share
+     */
+    before_negative_share: number;
+    /**
+     * After Negative Share
+     */
+    after_negative_share: number;
+    /**
+     * Verdict
+     */
+    verdict: string;
+};
+
+/**
+ * InsightPublic
+ */
+export type InsightPublic = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Theme Id
+     */
+    theme_id: string | null;
+    /**
+     * Run Id
+     */
+    run_id: string;
+    /**
+     * Theme Name
+     */
+    theme_name: string;
+    /**
+     * Status
+     */
+    status: string;
+    /**
+     * New Reports
+     */
+    new_reports: number;
+    /**
+     * Total Reports
+     */
+    total_reports: number;
+    /**
+     * Previous Period
+     */
+    previous_period: number;
+    /**
+     * Current Period
+     */
+    current_period: number;
+    /**
+     * Previous Negative Share
+     */
+    previous_negative_share: number;
+    /**
+     * Current Negative Share
+     */
+    current_negative_share: number;
+    /**
+     * Memory Used
+     */
+    memory_used: boolean;
+    /**
+     * Recalled
+     */
+    recalled: Array<{
+        [key: string]: unknown;
+    }>;
+    /**
+     * What Changed
+     */
+    what_changed: string;
+    /**
+     * Recommendation
+     */
+    recommendation: string | null;
+    /**
+     * Evidence Ids
+     */
+    evidence_ids: Array<string>;
+    /**
+     * Confidence
+     */
+    confidence: string | null;
+    /**
+     * Retained
+     */
+    retained: boolean;
+    /**
+     * Created At
+     */
+    created_at: string;
+};
+
+/**
+ * InsightsPublic
+ */
+export type InsightsPublic = {
+    /**
+     * Data
+     */
+    data: Array<InsightPublic>;
+    /**
+     * Count
+     */
+    count: number;
 };
 
 /**
@@ -113,6 +490,32 @@ export type ItemsPublic = {
 };
 
 /**
+ * MemoryStatus
+ */
+export type MemoryStatus = {
+    /**
+     * Configured
+     */
+    configured: boolean;
+    /**
+     * Use Memory
+     */
+    use_memory: boolean;
+    /**
+     * Bank Id
+     */
+    bank_id: string;
+    /**
+     * Insights
+     */
+    insights: number;
+    /**
+     * Summaries Retained
+     */
+    summaries_retained: number;
+};
+
+/**
  * Message
  */
 export type Message = {
@@ -159,6 +562,244 @@ export type PrivateUserCreate = {
 };
 
 /**
+ * ProductUpdateCreate
+ */
+export type ProductUpdateCreate = {
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Description
+     */
+    description?: string | null;
+    /**
+     * Released At
+     */
+    released_at: string;
+};
+
+/**
+ * ProductUpdatePublic
+ */
+export type ProductUpdatePublic = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Description
+     */
+    description: string | null;
+    /**
+     * Released At
+     */
+    released_at: string;
+    /**
+     * Created At
+     */
+    created_at: string;
+};
+
+/**
+ * ProductUpdatesPublic
+ */
+export type ProductUpdatesPublic = {
+    /**
+     * Data
+     */
+    data: Array<ProductUpdatePublic>;
+    /**
+     * Count
+     */
+    count: number;
+};
+
+/**
+ * Recalled
+ */
+export type Recalled = {
+    /**
+     * Query
+     */
+    query: string;
+    /**
+     * Results
+     */
+    results: Array<{
+        [key: string]: unknown;
+    }>;
+};
+
+/**
+ * Recommendation
+ */
+export type Recommendation = {
+    /**
+     * Insight Id
+     */
+    insight_id: string;
+    /**
+     * Theme Id
+     */
+    theme_id: string | null;
+    /**
+     * Theme Name
+     */
+    theme_name: string;
+    /**
+     * Status
+     */
+    status: string;
+    /**
+     * Recommendation
+     */
+    recommendation: string;
+    /**
+     * Confidence
+     */
+    confidence: string | null;
+    /**
+     * What Changed
+     */
+    what_changed: string;
+    /**
+     * Memory Used
+     */
+    memory_used: boolean;
+    /**
+     * Evidence
+     */
+    evidence: Array<EvidenceItem>;
+    /**
+     * Created At
+     */
+    created_at: unknown;
+};
+
+/**
+ * ReflectIn
+ */
+export type ReflectIn = {
+    /**
+     * Query
+     */
+    query: string;
+};
+
+/**
+ * Reflection
+ */
+export type Reflection = {
+    /**
+     * Query
+     */
+    query: string;
+    /**
+     * Answer
+     */
+    answer: string;
+};
+
+/**
+ * ThemePublic
+ */
+export type ThemePublic = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Size
+     */
+    size: number;
+    /**
+     * First Seen
+     */
+    first_seen: string | null;
+    /**
+     * Last Seen
+     */
+    last_seen: string | null;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Negative
+     */
+    negative?: number;
+    /**
+     * Positive
+     */
+    positive?: number;
+    /**
+     * Neutral
+     */
+    neutral?: number;
+    /**
+     * Top Category
+     */
+    top_category?: string | null;
+};
+
+/**
+ * ThemeTrend
+ */
+export type ThemeTrend = {
+    /**
+     * Theme Id
+     */
+    theme_id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Previous
+     */
+    previous: number;
+    /**
+     * Current
+     */
+    current: number;
+    /**
+     * Previous Negative Share
+     */
+    previous_negative_share: number;
+    /**
+     * Current Negative Share
+     */
+    current_negative_share: number;
+    /**
+     * Status
+     */
+    status: string;
+};
+
+/**
+ * ThemesPublic
+ */
+export type ThemesPublic = {
+    /**
+     * Data
+     */
+    data: Array<ThemePublic>;
+    /**
+     * Count
+     */
+    count: number;
+};
+
+/**
  * Token
  */
 export type Token = {
@@ -173,6 +814,46 @@ export type Token = {
 };
 
 /**
+ * Trends
+ */
+export type Trends = {
+    /**
+     * Period Days
+     */
+    period_days: number;
+    /**
+     * Current Start
+     */
+    current_start: string;
+    /**
+     * Current End
+     */
+    current_end: string;
+    /**
+     * Previous Start
+     */
+    previous_start: string;
+    /**
+     * Themes
+     */
+    themes: Array<ThemeTrend>;
+    /**
+     * Series
+     */
+    series: Array<Bucket>;
+    /**
+     * Theme Series
+     */
+    theme_series: {
+        [key: string]: Array<Bucket>;
+    };
+    /**
+     * Rules
+     */
+    rules: string;
+};
+
+/**
  * UpdatePassword
  */
 export type UpdatePassword = {
@@ -184,6 +865,71 @@ export type UpdatePassword = {
      * New Password
      */
     new_password: string;
+};
+
+/**
+ * UploadBatchPublic
+ */
+export type UploadBatchPublic = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Filename
+     */
+    filename: string;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Rows Total
+     */
+    rows_total: number;
+    /**
+     * Rows Kept
+     */
+    rows_kept: number;
+    /**
+     * Rows Empty
+     */
+    rows_empty: number;
+    /**
+     * Rows Junk
+     */
+    rows_junk: number;
+    /**
+     * Rows Duplicate
+     */
+    rows_duplicate: number;
+    /**
+     * Rows Bad Date
+     */
+    rows_bad_date: number;
+    /**
+     * Rows Pii Redacted
+     */
+    rows_pii_redacted: number;
+    /**
+     * Text Column
+     */
+    text_column: string | null;
+    /**
+     * Date Column
+     */
+    date_column: string | null;
+};
+
+/**
+ * UploadResult
+ */
+export type UploadResult = {
+    batch: UploadBatchPublic;
+    /**
+     * Warnings
+     */
+    warnings: Array<string>;
 };
 
 /**
@@ -920,6 +1666,457 @@ export type itemsUpdateItemResponses = {
 };
 
 export type itemsUpdateItemResponse = itemsUpdateItemResponses[keyof itemsUpdateItemResponses];
+
+export type feedbackListFeedbackData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Category
+         */
+        category?: string | null;
+        /**
+         * Sentiment
+         */
+        sentiment?: string | null;
+        /**
+         * Batch Id
+         */
+        batch_id?: string | null;
+        /**
+         * Theme Id
+         */
+        theme_id?: string | null;
+        /**
+         * Q
+         */
+        q?: string | null;
+        /**
+         * Since
+         */
+        since?: string | null;
+        /**
+         * Until
+         */
+        until?: string | null;
+        /**
+         * Skip
+         */
+        skip?: number;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/v1/feedback/';
+};
+
+export type feedbackListFeedbackErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type feedbackListFeedbackError = feedbackListFeedbackErrors[keyof feedbackListFeedbackErrors];
+
+export type feedbackListFeedbackResponses = {
+    /**
+     * Successful Response
+     */
+    200: FeedbacksPublic;
+};
+
+export type feedbackListFeedbackResponse = feedbackListFeedbackResponses[keyof feedbackListFeedbackResponses];
+
+export type feedbackCreateFeedbackData = {
+    body: FeedbackCreate;
+    path?: never;
+    query?: {
+        /**
+         * Analyse
+         */
+        analyse?: boolean;
+    };
+    url: '/api/v1/feedback/';
+};
+
+export type feedbackCreateFeedbackErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type feedbackCreateFeedbackError = feedbackCreateFeedbackErrors[keyof feedbackCreateFeedbackErrors];
+
+export type feedbackCreateFeedbackResponses = {
+    /**
+     * Successful Response
+     */
+    201: FeedbackPublic;
+};
+
+export type feedbackCreateFeedbackResponse = feedbackCreateFeedbackResponses[keyof feedbackCreateFeedbackResponses];
+
+export type feedbackUploadFeedbackData = {
+    body: Body_feedback_upload_feedback;
+    path?: never;
+    query?: {
+        /**
+         * Analyse
+         */
+        analyse?: boolean;
+    };
+    url: '/api/v1/feedback/upload';
+};
+
+export type feedbackUploadFeedbackErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type feedbackUploadFeedbackError = feedbackUploadFeedbackErrors[keyof feedbackUploadFeedbackErrors];
+
+export type feedbackUploadFeedbackResponses = {
+    /**
+     * Successful Response
+     */
+    201: UploadResult;
+};
+
+export type feedbackUploadFeedbackResponse = feedbackUploadFeedbackResponses[keyof feedbackUploadFeedbackResponses];
+
+export type feedbackListBatchesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/feedback/batches';
+};
+
+export type feedbackListBatchesResponses = {
+    /**
+     * Response Feedback-List Batches
+     *
+     * Successful Response
+     */
+    200: Array<UploadBatchPublic>;
+};
+
+export type feedbackListBatchesResponse = feedbackListBatchesResponses[keyof feedbackListBatchesResponses];
+
+export type feedbackAnalysisStatusData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/feedback/analysis';
+};
+
+export type feedbackAnalysisStatusResponses = {
+    /**
+     * Successful Response
+     */
+    200: AnalysisStatus;
+};
+
+export type feedbackAnalysisStatusResponse = feedbackAnalysisStatusResponses[keyof feedbackAnalysisStatusResponses];
+
+export type feedbackStartAnalysisData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Retry Failed
+         */
+        retry_failed?: boolean;
+    };
+    url: '/api/v1/feedback/analysis';
+};
+
+export type feedbackStartAnalysisErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type feedbackStartAnalysisError = feedbackStartAnalysisErrors[keyof feedbackStartAnalysisErrors];
+
+export type feedbackStartAnalysisResponses = {
+    /**
+     * Successful Response
+     */
+    202: AnalysisStatus;
+};
+
+export type feedbackStartAnalysisResponse = feedbackStartAnalysisResponses[keyof feedbackStartAnalysisResponses];
+
+export type productUpdatesListProductUpdatesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/product-updates/';
+};
+
+export type productUpdatesListProductUpdatesResponses = {
+    /**
+     * Successful Response
+     */
+    200: ProductUpdatesPublic;
+};
+
+export type productUpdatesListProductUpdatesResponse = productUpdatesListProductUpdatesResponses[keyof productUpdatesListProductUpdatesResponses];
+
+export type productUpdatesCreateProductUpdateData = {
+    body: ProductUpdateCreate;
+    path?: never;
+    query?: never;
+    url: '/api/v1/product-updates/';
+};
+
+export type productUpdatesCreateProductUpdateErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type productUpdatesCreateProductUpdateError = productUpdatesCreateProductUpdateErrors[keyof productUpdatesCreateProductUpdateErrors];
+
+export type productUpdatesCreateProductUpdateResponses = {
+    /**
+     * Successful Response
+     */
+    201: ProductUpdatePublic;
+};
+
+export type productUpdatesCreateProductUpdateResponse = productUpdatesCreateProductUpdateResponses[keyof productUpdatesCreateProductUpdateResponses];
+
+export type themesListThemesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/themes/';
+};
+
+export type themesListThemesResponses = {
+    /**
+     * Successful Response
+     */
+    200: ThemesPublic;
+};
+
+export type themesListThemesResponse = themesListThemesResponses[keyof themesListThemesResponses];
+
+export type insightsAnalyticsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/analytics';
+};
+
+export type insightsAnalyticsResponses = {
+    /**
+     * Successful Response
+     */
+    200: Analytics;
+};
+
+export type insightsAnalyticsResponse = insightsAnalyticsResponses[keyof insightsAnalyticsResponses];
+
+export type insightsTrendsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Period Days
+         */
+        period_days?: number;
+        /**
+         * Until
+         */
+        until?: string | null;
+    };
+    url: '/api/v1/trends';
+};
+
+export type insightsTrendsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type insightsTrendsError = insightsTrendsErrors[keyof insightsTrendsErrors];
+
+export type insightsTrendsResponses = {
+    /**
+     * Successful Response
+     */
+    200: Trends;
+};
+
+export type insightsTrendsResponse = insightsTrendsResponses[keyof insightsTrendsResponses];
+
+export type insightsUpdateImpactData = {
+    body?: never;
+    path: {
+        /**
+         * Update Id
+         */
+        update_id: string;
+    };
+    query?: {
+        /**
+         * Window Days
+         */
+        window_days?: number;
+    };
+    url: '/api/v1/product-updates/{update_id}/impact';
+};
+
+export type insightsUpdateImpactErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type insightsUpdateImpactError = insightsUpdateImpactErrors[keyof insightsUpdateImpactErrors];
+
+export type insightsUpdateImpactResponses = {
+    /**
+     * Successful Response
+     */
+    200: ImpactReport;
+};
+
+export type insightsUpdateImpactResponse = insightsUpdateImpactResponses[keyof insightsUpdateImpactResponses];
+
+export type memoryMemoryStatusData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/memory/status';
+};
+
+export type memoryMemoryStatusResponses = {
+    /**
+     * Successful Response
+     */
+    200: MemoryStatus;
+};
+
+export type memoryMemoryStatusResponse = memoryMemoryStatusResponses[keyof memoryMemoryStatusResponses];
+
+export type memoryMemoryRecallData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Q
+         */
+        q: string;
+    };
+    url: '/api/v1/memory/recall';
+};
+
+export type memoryMemoryRecallErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type memoryMemoryRecallError = memoryMemoryRecallErrors[keyof memoryMemoryRecallErrors];
+
+export type memoryMemoryRecallResponses = {
+    /**
+     * Successful Response
+     */
+    200: Recalled;
+};
+
+export type memoryMemoryRecallResponse = memoryMemoryRecallResponses[keyof memoryMemoryRecallResponses];
+
+export type memoryMemoryReflectData = {
+    body: ReflectIn;
+    path?: never;
+    query?: never;
+    url: '/api/v1/memory/reflect';
+};
+
+export type memoryMemoryReflectErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type memoryMemoryReflectError = memoryMemoryReflectErrors[keyof memoryMemoryReflectErrors];
+
+export type memoryMemoryReflectResponses = {
+    /**
+     * Successful Response
+     */
+    200: Reflection;
+};
+
+export type memoryMemoryReflectResponse = memoryMemoryReflectResponses[keyof memoryMemoryReflectResponses];
+
+export type memoryListInsightsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Theme Id
+         */
+        theme_id?: string | null;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/v1/memory/insights';
+};
+
+export type memoryListInsightsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type memoryListInsightsError = memoryListInsightsErrors[keyof memoryListInsightsErrors];
+
+export type memoryListInsightsResponses = {
+    /**
+     * Successful Response
+     */
+    200: InsightsPublic;
+};
+
+export type memoryListInsightsResponse = memoryListInsightsResponses[keyof memoryListInsightsResponses];
+
+export type memoryRecommendationsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/recommendations';
+};
+
+export type memoryRecommendationsResponses = {
+    /**
+     * Response Memory-Recommendations
+     *
+     * Successful Response
+     */
+    200: Array<Recommendation>;
+};
+
+export type memoryRecommendationsResponse = memoryRecommendationsResponses[keyof memoryRecommendationsResponses];
 
 export type privateCreateUserData = {
     body: PrivateUserCreate;

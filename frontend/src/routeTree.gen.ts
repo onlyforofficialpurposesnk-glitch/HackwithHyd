@@ -16,8 +16,13 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as LayoutIndexRouteImport } from './routes/_layout/index'
 import { Route as LayoutAdminRouteImport } from './routes/_layout/admin'
+import { Route as LayoutFeedbackRouteImport } from './routes/_layout/feedback'
 import { Route as LayoutItemsRouteImport } from './routes/_layout/items'
+import { Route as LayoutMemoryRouteImport } from './routes/_layout/memory'
+import { Route as LayoutRecommendationsRouteImport } from './routes/_layout/recommendations'
 import { Route as LayoutSettingsRouteImport } from './routes/_layout/settings'
+import { Route as LayoutThemesRouteImport } from './routes/_layout/themes'
+import { Route as LayoutUpdatesRouteImport } from './routes/_layout/updates'
 
 const LayoutRoute = LayoutRouteImport.update({
   id: '/_layout',
@@ -53,14 +58,39 @@ const LayoutAdminRoute = LayoutAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => LayoutRoute,
 } as any)
+const LayoutFeedbackRoute = LayoutFeedbackRouteImport.update({
+  id: '/feedback',
+  path: '/feedback',
+  getParentRoute: () => LayoutRoute,
+} as any)
 const LayoutItemsRoute = LayoutItemsRouteImport.update({
   id: '/items',
   path: '/items',
   getParentRoute: () => LayoutRoute,
 } as any)
+const LayoutMemoryRoute = LayoutMemoryRouteImport.update({
+  id: '/memory',
+  path: '/memory',
+  getParentRoute: () => LayoutRoute,
+} as any)
+const LayoutRecommendationsRoute = LayoutRecommendationsRouteImport.update({
+  id: '/recommendations',
+  path: '/recommendations',
+  getParentRoute: () => LayoutRoute,
+} as any)
 const LayoutSettingsRoute = LayoutSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
+  getParentRoute: () => LayoutRoute,
+} as any)
+const LayoutThemesRoute = LayoutThemesRouteImport.update({
+  id: '/themes',
+  path: '/themes',
+  getParentRoute: () => LayoutRoute,
+} as any)
+const LayoutUpdatesRoute = LayoutUpdatesRouteImport.update({
+  id: '/updates',
+  path: '/updates',
   getParentRoute: () => LayoutRoute,
 } as any)
 
@@ -71,8 +101,13 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/admin': typeof LayoutAdminRoute
+  '/feedback': typeof LayoutFeedbackRoute
   '/items': typeof LayoutItemsRoute
+  '/memory': typeof LayoutMemoryRoute
+  '/recommendations': typeof LayoutRecommendationsRoute
   '/settings': typeof LayoutSettingsRoute
+  '/themes': typeof LayoutThemesRoute
+  '/updates': typeof LayoutUpdatesRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
@@ -80,8 +115,13 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/admin': typeof LayoutAdminRoute
+  '/feedback': typeof LayoutFeedbackRoute
   '/items': typeof LayoutItemsRoute
+  '/memory': typeof LayoutMemoryRoute
+  '/recommendations': typeof LayoutRecommendationsRoute
   '/settings': typeof LayoutSettingsRoute
+  '/themes': typeof LayoutThemesRoute
+  '/updates': typeof LayoutUpdatesRoute
   '/': typeof LayoutIndexRoute
 }
 export interface FileRoutesById {
@@ -92,8 +132,13 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/_layout/admin': typeof LayoutAdminRoute
+  '/_layout/feedback': typeof LayoutFeedbackRoute
   '/_layout/items': typeof LayoutItemsRoute
+  '/_layout/memory': typeof LayoutMemoryRoute
+  '/_layout/recommendations': typeof LayoutRecommendationsRoute
   '/_layout/settings': typeof LayoutSettingsRoute
+  '/_layout/themes': typeof LayoutThemesRoute
+  '/_layout/updates': typeof LayoutUpdatesRoute
   '/_layout/': typeof LayoutIndexRoute
 }
 export interface FileRouteTypes {
@@ -105,8 +150,13 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signup'
     | '/admin'
+    | '/feedback'
     | '/items'
+    | '/memory'
+    | '/recommendations'
     | '/settings'
+    | '/themes'
+    | '/updates'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/login'
@@ -114,8 +164,13 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signup'
     | '/admin'
+    | '/feedback'
     | '/items'
+    | '/memory'
+    | '/recommendations'
     | '/settings'
+    | '/themes'
+    | '/updates'
     | '/'
   id:
     | '__root__'
@@ -125,8 +180,13 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signup'
     | '/_layout/admin'
+    | '/_layout/feedback'
     | '/_layout/items'
+    | '/_layout/memory'
+    | '/_layout/recommendations'
     | '/_layout/settings'
+    | '/_layout/themes'
+    | '/_layout/updates'
     | '/_layout/'
   fileRoutesById: FileRoutesById
 }
@@ -189,11 +249,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutAdminRouteImport
       parentRoute: typeof LayoutRoute
     }
+    '/_layout/feedback': {
+      id: '/_layout/feedback'
+      path: '/feedback'
+      fullPath: '/feedback'
+      preLoaderRoute: typeof LayoutFeedbackRouteImport
+      parentRoute: typeof LayoutRoute
+    }
     '/_layout/items': {
       id: '/_layout/items'
       path: '/items'
       fullPath: '/items'
       preLoaderRoute: typeof LayoutItemsRouteImport
+      parentRoute: typeof LayoutRoute
+    }
+    '/_layout/memory': {
+      id: '/_layout/memory'
+      path: '/memory'
+      fullPath: '/memory'
+      preLoaderRoute: typeof LayoutMemoryRouteImport
+      parentRoute: typeof LayoutRoute
+    }
+    '/_layout/recommendations': {
+      id: '/_layout/recommendations'
+      path: '/recommendations'
+      fullPath: '/recommendations'
+      preLoaderRoute: typeof LayoutRecommendationsRouteImport
       parentRoute: typeof LayoutRoute
     }
     '/_layout/settings': {
@@ -203,20 +284,44 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutSettingsRouteImport
       parentRoute: typeof LayoutRoute
     }
+    '/_layout/themes': {
+      id: '/_layout/themes'
+      path: '/themes'
+      fullPath: '/themes'
+      preLoaderRoute: typeof LayoutThemesRouteImport
+      parentRoute: typeof LayoutRoute
+    }
+    '/_layout/updates': {
+      id: '/_layout/updates'
+      path: '/updates'
+      fullPath: '/updates'
+      preLoaderRoute: typeof LayoutUpdatesRouteImport
+      parentRoute: typeof LayoutRoute
+    }
   }
 }
 
 interface LayoutRouteChildren {
   LayoutAdminRoute: typeof LayoutAdminRoute
+  LayoutFeedbackRoute: typeof LayoutFeedbackRoute
   LayoutItemsRoute: typeof LayoutItemsRoute
+  LayoutMemoryRoute: typeof LayoutMemoryRoute
+  LayoutRecommendationsRoute: typeof LayoutRecommendationsRoute
   LayoutSettingsRoute: typeof LayoutSettingsRoute
+  LayoutThemesRoute: typeof LayoutThemesRoute
+  LayoutUpdatesRoute: typeof LayoutUpdatesRoute
   LayoutIndexRoute: typeof LayoutIndexRoute
 }
 
 const LayoutRouteChildren: LayoutRouteChildren = {
   LayoutAdminRoute: LayoutAdminRoute,
+  LayoutFeedbackRoute: LayoutFeedbackRoute,
   LayoutItemsRoute: LayoutItemsRoute,
+  LayoutMemoryRoute: LayoutMemoryRoute,
+  LayoutRecommendationsRoute: LayoutRecommendationsRoute,
   LayoutSettingsRoute: LayoutSettingsRoute,
+  LayoutThemesRoute: LayoutThemesRoute,
+  LayoutUpdatesRoute: LayoutUpdatesRoute,
   LayoutIndexRoute: LayoutIndexRoute,
 }
 
