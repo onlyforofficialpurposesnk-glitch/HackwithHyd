@@ -86,3 +86,10 @@ def test_analysis_status_endpoint(
     assert r.status_code == 200 and r.json()["pending"] >= 1
     r = client.post(f"{API}/feedback/analysis", headers=h)
     assert r.status_code == 202 and set(r.json()) >= {"pending", "done", "failed"}
+
+
+def test_themes_endpoint_is_team_scoped(
+    client: TestClient, normal_user_token_headers: dict[str, str]
+) -> None:
+    r = client.get(f"{API}/themes/", headers=normal_user_token_headers)
+    assert r.status_code == 200 and r.json()["count"] == 0

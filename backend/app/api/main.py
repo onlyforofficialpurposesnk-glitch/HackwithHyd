@@ -6,6 +6,7 @@ from app.api.routes import (
     login,
     private,
     product_updates,
+    themes,
     users,
     utils,
 )
@@ -18,6 +19,7 @@ api_router.include_router(utils.router)
 api_router.include_router(items.router)
 api_router.include_router(feedback.router)
 api_router.include_router(product_updates.router)
+api_router.include_router(themes.router)
 
 
 if settings.FASTAPI_ENV == "development":

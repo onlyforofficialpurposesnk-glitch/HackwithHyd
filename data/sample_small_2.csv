@@ -1,0 +1,6 @@
+feedback,date,source
+"SYNTHETIC SAMPLE: Signing in is painfully slow, takes 40 seconds",2026-02-09,app
+"Login is really slow this week",2026-02-10,web
+"OTP never arrives so I cannot log in",2026-02-10,app
+"Exporting to PDF closes the app",2026-02-11,app
+"Would love a dark theme option",2026-02-11,web

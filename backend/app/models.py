@@ -1,6 +1,7 @@
 import uuid
 from datetime import UTC, datetime
 
+from pgvector.sqlalchemy import Vector
 from pydantic import EmailStr
 from sqlalchemy import Column, Text, UniqueConstraint
 from sqlmodel import Field, Relationship, SQLModel
@@ -144,6 +145,7 @@ CATEGORIES = (
     "other",
 )
 SENTIMENTS = ("positive", "negative", "neutral")
+EMBED_DIM = 384
 
 
 class Team(SQLModel, table=True):
@@ -152,6 +154,37 @@ class Team(SQLModel, table=True):
     # One Hindsight memory bank per team; never shared between teams.
     hindsight_bank_id: str = Field(unique=True, max_length=100)
     created_at: datetime = Field(default_factory=get_datetime_utc)
+
+
+class Theme(SQLModel, table=True):
+    """A recurring problem or request, found by grouping similar feedback."""
+
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    team_id: uuid.UUID = Field(foreign_key="team.id", index=True, ondelete="CASCADE")
+    name: str = Field(max_length=120)
+    centroid: list[float] = Field(sa_column=Column(Vector(EMBED_DIM), nullable=False))
+    size: int = 0
+    first_seen: datetime | None = None
+    last_seen: datetime | None = None
+    created_at: datetime = Field(default_factory=get_datetime_utc)
+
+
+class ThemePublic(SQLModel):
+    id: uuid.UUID
+    name: str
+    size: int
+    first_seen: datetime | None
+    last_seen: datetime | None
+    created_at: datetime
+    negative: int = 0
+    positive: int = 0
+    neutral: int = 0
+    top_category: str | None = None
+
+
+class ThemesPublic(SQLModel):
+    data: list[ThemePublic]
+    count: int
 
 
 class TeamPublic(SQLModel):
@@ -224,6 +257,13 @@ class Feedback(SQLModel, table=True):
     # Short problem phrase from the LLM, e.g. "slow login on mobile".
     issue: str | None = Field(default=None, max_length=120)
     analysed_at: datetime | None = None
+    theme_id: uuid.UUID | None = Field(
+        default=None, foreign_key="theme.id", index=True, ondelete="SET NULL"
+    )
+    # bge-small-en-v1.5 embedding of the issue phrase (local, never sent out).
+    embedding: list[float] | None = Field(
+        default=None, sa_column=Column(Vector(EMBED_DIM), nullable=True)
+    )
 
 
 class FeedbackPublic(SQLModel):
@@ -238,6 +278,7 @@ class FeedbackPublic(SQLModel):
     sentiment: str | None
     analysis_status: str
     issue: str | None
+    theme_id: uuid.UUID | None
 
 
 class FeedbacksPublic(SQLModel):

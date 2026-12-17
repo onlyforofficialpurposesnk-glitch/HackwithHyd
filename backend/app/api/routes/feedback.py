@@ -148,6 +148,7 @@ def list_feedback(
     category: str | None = None,
     sentiment: str | None = None,
     batch_id: uuid.UUID | None = None,
+    theme_id: uuid.UUID | None = None,
     q: str | None = Query(default=None, max_length=200),
     since: datetime | None = None,
     until: datetime | None = None,
@@ -170,6 +171,8 @@ def list_feedback(
         conds.append(Feedback.sentiment == sentiment)
     if batch_id:
         conds.append(Feedback.batch_id == batch_id)
+    if theme_id:
+        conds.append(Feedback.theme_id == theme_id)
     if q:
         conds.append(col(Feedback.text).ilike(f"%{q}%"))
     if since:

@@ -72,18 +72,18 @@ def _model_params(model: str) -> dict:
     return {}
 
 
-def call_groq(model: str, items: list[dict]) -> str:
-    """One chat completion. Returns the raw message content."""
+def groq_chat(model: str, system: str, user: object, max_tokens: int) -> str:
+    """One JSON-mode chat completion. Returns the raw message content."""
     if not settings.GROQ_API_KEY:
         raise GroqError("GROQ_API_KEY is not set in .env")
     body = {
         "model": model,
         "messages": [
-            {"role": "system", "content": SYSTEM_PROMPT},
-            {"role": "user", "content": json.dumps(items, ensure_ascii=False)},
+            {"role": "system", "content": system},
+            {"role": "user", "content": json.dumps(user, ensure_ascii=False)},
         ],
         "temperature": 0,
-        "max_tokens": 120 * len(items) + 400,
+        "max_tokens": max_tokens,
         "response_format": {"type": "json_object"},
         **_model_params(model),
     }
@@ -99,6 +99,36 @@ def call_groq(model: str, items: list[dict]) -> str:
     if r.status_code >= 400:
         raise GroqError(f"Groq error {r.status_code}: {r.text[:200]}")
     return r.json()["choices"][0]["message"]["content"] or ""
+
+
+def groq_json(
+    system: str,
+    user: object,
+    max_tokens: int,
+    sleep: Callable[[float], None] = time.sleep,
+) -> dict | None:
+    """groq_chat with retry and model fallback. Returns parsed JSON or None."""
+    for model in (settings.GROQ_MODEL_PRIMARY, settings.GROQ_MODEL_FALLBACK):
+        for attempt in range(MAX_ATTEMPTS_PER_MODEL):
+            try:
+                data = json.loads(groq_chat(model, system, user, max_tokens))
+                if isinstance(data, dict):
+                    return data
+                break
+            except json.JSONDecodeError:
+                break
+            except GroqError as e:
+                msg = str(e)
+                if not msg.startswith("retryable"):
+                    break
+                sleep(min(max(float(msg.split("|")[1] or 0), 2**attempt), 20))
+            except httpx.HTTPError:
+                sleep(2**attempt)
+    return None
+
+
+def call_groq(model: str, items: list[dict]) -> str:
+    return groq_chat(model, SYSTEM_PROMPT, items, 120 * len(items) + 400)
 
 
 def parse_labels(raw: str, expected_ids: set[str]) -> dict[str, Label]:
@@ -220,6 +250,9 @@ def run_analysis_job(team_id: uuid.UUID) -> None:
     try:
         with Session(engine) as session:
             result = analyse_team(session, team_id)
+            from app.services.themes import assign_themes
+
+            result.update(assign_themes(session, team_id))
             log.info("analysis finished for team %s: %s", team_id, result)
     except Exception:
         log.exception("analysis job crashed for team %s", team_id)
