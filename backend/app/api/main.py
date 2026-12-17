@@ -5,6 +5,7 @@ from app.api.routes import (
     insights,
     items,
     login,
+    memory,
     private,
     product_updates,
     themes,
@@ -22,6 +23,7 @@ api_router.include_router(feedback.router)
 api_router.include_router(product_updates.router)
 api_router.include_router(themes.router)
 api_router.include_router(insights.router)
+api_router.include_router(memory.router)
 
 
 if settings.FASTAPI_ENV == "development":

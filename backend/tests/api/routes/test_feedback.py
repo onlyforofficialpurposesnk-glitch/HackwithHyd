@@ -106,3 +106,14 @@ def test_insight_endpoints(
     upd = client.get(f"{API}/product-updates/", headers=h).json()["data"][0]
     r = client.get(f"{API}/product-updates/{upd['id']}/impact", headers=h)
     assert r.status_code == 200 and r.json()["overall"]["verdict"] == "no_data_after"
+
+
+def test_memory_endpoints_without_key(
+    client: TestClient, superuser_token_headers: dict[str, str]
+) -> None:
+    h = superuser_token_headers
+    r = client.get(f"{API}/memory/status", headers=h)
+    assert r.status_code == 200 and r.json()["configured"] is False
+    assert client.get(f"{API}/memory/recall?q=login", headers=h).status_code == 503
+    assert client.get(f"{API}/memory/insights", headers=h).json()["count"] == 0
+    assert client.get(f"{API}/recommendations", headers=h).json() == []

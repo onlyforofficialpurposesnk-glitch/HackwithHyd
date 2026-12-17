@@ -45,6 +45,8 @@ class Settings(BaseSettings):
     GROQ_MODEL_FALLBACK: str = "qwen/qwen3-32b"
     HINDSIGHT_API_KEY: str | None = None
     HINDSIGHT_BASE_URL: str = "https://api.hindsight.vectorize.io"
+    # Off = analysis skips Hindsight recall (used by the memory eval).
+    USE_MEMORY: bool = True
 
     SMTP_TLS: bool = True
     SMTP_SSL: bool = False

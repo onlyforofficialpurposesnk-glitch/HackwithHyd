@@ -202,7 +202,7 @@ def _parse_date(value: str, dayfirst: bool) -> datetime | None:
             dt = datetime.fromisoformat(value.replace("Z", "+00:00"))
         else:
             dt = date_parser.parse(value, dayfirst=dayfirst)
-    except (ValueError, OverflowError):
+    except ValueError, OverflowError:
         return None
     if dt.tzinfo is None:
         dt = dt.replace(tzinfo=UTC)

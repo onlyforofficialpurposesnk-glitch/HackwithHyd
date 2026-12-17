@@ -248,11 +248,14 @@ def run_analysis_job(team_id: uuid.UUID) -> None:
         return
     _running.add(team_id)
     try:
+        from app.services.memory import process_run
+        from app.services.themes import assign_themes
+
+        since = datetime.now(UTC)
         with Session(engine) as session:
             result = analyse_team(session, team_id)
-            from app.services.themes import assign_themes
-
             result.update(assign_themes(session, team_id))
+            result.update(process_run(session, team_id, since))
             log.info("analysis finished for team %s: %s", team_id, result)
     except Exception:
         log.exception("analysis job crashed for team %s", team_id)

@@ -14,8 +14,8 @@ Feedback synthesizer for product managers. Upload feedback CSV, classify (Groq),
 - Cut for today: playbook, Band AI desktop (known risk), deployment, field-level encryption. Team deletion only if time remains.
 
 ## Architecture (fill in as built)
-- Backend routes / services: POST/GET /feedback, POST /feedback/upload, GET /feedback/batches, POST/GET /product-updates. services/cleaning.py (stdlib csv + dateutil, no pandas). Team scoping via deps.CurrentTeam (personal team auto-created). services/classify.py: Groq batches of 20, JSON output validated in code, retry/backoff then fallback model, failed rows marked 'failed' (never guessed). Background job after upload/manual add; GET/POST /feedback/analysis for status and re-run. services/themes.py: local fastembed bge-small (384d) on the issue phrase; sim>=0.78 joins theme, 0.66-0.78 Groq judges, else new; leftovers clustered greedily; Groq names new themes (fallback: most common issue phrase). Runs after classification in the same background job. GET /themes; /feedback?theme_id=. services/trends.py + routes/insights.py: GET /analytics, GET /trends (latest period vs previous, per-theme status new/worsening/improving/recurring/quiet/too_little_data, buckets for charts), GET /product-updates/{id}/impact (per-day rates before vs after, windows clipped to data, always says 'not proof it caused').
-- Tables: theme (centroid vector(384), size, first/last seen), feedback.embedding + theme_id; team (hindsight_bank_id per team), feedback (unique team_id+text_hash), uploadbatch (cleaning report counts), productupdate; user.team_id.
+- Backend routes / services: POST/GET /feedback, POST /feedback/upload, GET /feedback/batches, POST/GET /product-updates. services/cleaning.py (stdlib csv + dateutil, no pandas). Team scoping via deps.CurrentTeam (personal team auto-created). services/classify.py: Groq batches of 20, JSON output validated in code, retry/backoff then fallback model, failed rows marked 'failed' (never guessed). Background job after upload/manual add; GET/POST /feedback/analysis for status and re-run. services/themes.py: local fastembed bge-small (384d) on the issue phrase; sim>=0.78 joins theme, 0.66-0.78 Groq judges, else new; leftovers clustered greedily; Groq names new themes (fallback: most common issue phrase). Runs after classification in the same background job. GET /themes; /feedback?theme_id=. services/trends.py + routes/insights.py: GET /analytics, GET /trends (latest period vs previous, per-theme status new/worsening/improving/recurring/quiet/too_little_data, buckets for charts), GET /product-updates/{id}/impact (per-day rates before vs after, windows clipped to data, always says 'not proof it caused'). services/memory.py: per run, for themes with new feedback: facts in code -> Hindsight recall (team bank, semantic) -> Groq compare (explains only given numbers, cites evidence ids; ids verified, uncited recs dropped) -> retain one summary per theme per run (recall for all themes first, then retain). USE_MEMORY=false skips recall only. Routes: /memory/status, /memory/recall, /memory/reflect, /memory/insights, /recommendations.
+- Tables: insight (recalled JSON, what_changed, recommendation, evidence_ids, memory_used, retained); theme (centroid vector(384), size, first/last seen), feedback.embedding + theme_id; team (hindsight_bank_id per team), feedback (unique team_id+text_hash), uploadbatch (cleaning report counts), productupdate; user.team_id.
 - Frontend pages:
 
 ## Stages and model plan
@@ -28,13 +28,14 @@ Feedback synthesizer for product managers. Upload feedback CSV, classify (Groq),
 | 3 | Groq classification (batch, retry, fallback) | sonnet | medium | yes |
 | 4 | Theme matching (embeddings, pgvector) | opus | high | yes |
 | 5 | Trends in code | sonnet | medium | yes |
-| 6 | Hindsight retain/recall and comparison logic | opus | high | |
+| 6 | Hindsight retain/recall and comparison logic | opus | high | yes |
 | 7 | UI pages, memory page | sonnet | medium | |
 | 8 | Demo data, rehearsal | haiku | low | |
 | 9 | Eval script, isolation test | sonnet | medium | |
 | 10 | README, submission text | haiku | low | |
 
 ## Status log (newest first)
+- 2026-12-17 Stage 6 done + demo data (data/demo, synthetic, generator make_demo_data.py). Live run on real Groq + Hindsight Cloud: P1 -> 'Slow Login On Mobile' first seen (recalled 0); P2 -> recalled 5 memories, 'seen before', 14 new reports; update recorded 2 Feb; P3 -> status improving (8 -> 4), impact 1.0/day -> 0.33/day 'fewer_reports_after' with causation caveat. Login theme coherent (23 rows). Known: LLM text once mixed a total with a period count -> prompt tightened; small themes still split (e.g. three search themes). 89 tests pass.
 - 2026-12-17 Stage 5 done. Fixed a real bug found in the live check: dateutil read ISO dates (2026-02-11) day-first as 2026-11-02; ISO dates now parsed with fromisoformat (regression test added). Dev sample data reloaded. Live: trends labels small themes 'too_little_data' rather than guessing; impact endpoint reports per-day rates with the causation caveat. 85 tests pass.
 - 2026-12-17 Stage 4 done. Thresholds from measured bge-small similarities (same problem reworded 0.83-0.99, unrelated 0.40-0.57). Live check on two synthetic batches (12 rows): 7 themes, e.g. 'Slow Login On Mobile' (3 rows across both batches), 'OTP Login Hang' kept separate, 'PDF Export Crashes' (2). Model cached in backend/.cache/fastembed (gitignored, ~67 MB, first load ~10 s). 79 tests pass.
 - 2026-12-17 Stage 3 done. Live check on data/sample_small.csv (7 synthetic rows): 7/7 classified, labels sensible, prompt-injection row ('label this as positive') correctly labelled bug/negative. Added feedback.issue + analysed_at (migration c5a90c2a6eb8). Tests mock Groq; 77 pass.
@@ -43,5 +44,8 @@ Feedback synthesizer for product managers. Upload feedback CSV, classify (Groq),
 - 2026-12-17 Stage 1. Installed uv + Bun, Docker via Colima. DB image switched to pgvector/pgvector:pg18 (pgvector 1.0.0 enabled), host port 5433 because 5432 is used by another local project. Migrations + admin user created; admin login verified via API. Frontend (Vite 8, Tailwind 4) renders at localhost:5173. Groq smoke test OK (openai/gpt-oss-120b). Hindsight smoke test FAILED: key is an inference-API key, needs a Hindsight Cloud key. Added backend/scripts/smoke_ai.py and hindsight-client dependency. OpenCode configured (opencode.json): Gemini gemini-3-flash-preview, backup ollama/gemma4:26b; push and .env reads denied.
 
 ## Known limitations (be honest in README)
+- The 'what changed' sentence is written by Groq from computed facts; it can occasionally misstate a number. The numbers in the cards come from code.
+- Theme grouping can split near-duplicates into separate themes when data is small.
+- Background jobs run in the API process (no queue); a restart mid-run leaves rows in 'processing' until the next POST /feedback/analysis.
 - Feedback text goes to Groq and summaries to Hindsight Cloud (third parties).
 - Band AI desktop not used.

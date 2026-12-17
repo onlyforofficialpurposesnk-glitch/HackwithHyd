@@ -3,7 +3,7 @@ from datetime import UTC, datetime
 
 from pgvector.sqlalchemy import Vector
 from pydantic import EmailStr
-from sqlalchemy import Column, Text, UniqueConstraint
+from sqlalchemy import JSON, Column, Text, UniqueConstraint
 from sqlmodel import Field, Relationship, SQLModel
 
 
@@ -320,3 +320,59 @@ class AnalysisStatus(SQLModel):
     done: int
     failed: int
     running: bool
+
+
+class Insight(SQLModel, table=True):
+    """What the agent concluded about one theme after one analysis run:
+    what it recalled from Hindsight, the new evidence, what changed (numbers
+    computed in code) and the recommendation (citing verified feedback ids)."""
+
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    team_id: uuid.UUID = Field(foreign_key="team.id", index=True, ondelete="CASCADE")
+    theme_id: uuid.UUID | None = Field(
+        default=None, foreign_key="theme.id", index=True, ondelete="SET NULL"
+    )
+    run_id: uuid.UUID = Field(index=True)
+    theme_name: str = Field(max_length=120)
+    status: str = Field(max_length=20)
+    new_reports: int = 0
+    total_reports: int = 0
+    previous_period: int = 0
+    current_period: int = 0
+    previous_negative_share: float = 0
+    current_negative_share: float = 0
+    memory_used: bool = False
+    recalled: list[dict] = Field(default_factory=list, sa_column=Column(JSON))
+    what_changed: str = Field(sa_column=Column(Text, nullable=False))
+    recommendation: str | None = Field(default=None, sa_column=Column(Text))
+    evidence_ids: list[str] = Field(default_factory=list, sa_column=Column(JSON))
+    confidence: str | None = Field(default=None, max_length=10)
+    retained: bool = False
+    created_at: datetime = Field(default_factory=get_datetime_utc, index=True)
+
+
+class InsightPublic(SQLModel):
+    id: uuid.UUID
+    theme_id: uuid.UUID | None
+    run_id: uuid.UUID
+    theme_name: str
+    status: str
+    new_reports: int
+    total_reports: int
+    previous_period: int
+    current_period: int
+    previous_negative_share: float
+    current_negative_share: float
+    memory_used: bool
+    recalled: list[dict]
+    what_changed: str
+    recommendation: str | None
+    evidence_ids: list[str]
+    confidence: str | None
+    retained: bool
+    created_at: datetime
+
+
+class InsightsPublic(SQLModel):
+    data: list[InsightPublic]
+    count: int
