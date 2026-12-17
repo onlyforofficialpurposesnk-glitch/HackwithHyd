@@ -1,0 +1,11 @@
+{
+  "model": "sonnet",
+  "permissions": {
+    "deny": ["Read(./.env)", "Read(./**/.env)"]
+  },
+  "hooks": {
+    "Stop": [
+      { "hooks": [ { "type": "command", "command": "$CLAUDE_PROJECT_DIR/scripts/autosave.sh" } ] }
+    ]
+  }
+}
