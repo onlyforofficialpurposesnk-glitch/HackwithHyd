@@ -190,13 +190,19 @@ def _date_style(values: list[str]) -> bool:
     return day_first >= month_first
 
 
+_ISO = re.compile(r"\s*\d{4}-\d{1,2}-\d{1,2}")
+
+
 def _parse_date(value: str, dayfirst: bool) -> datetime | None:
     value = (value or "").strip()
     if not value:
         return None
     try:
-        dt = date_parser.parse(value, dayfirst=dayfirst)
-    except ValueError, OverflowError:
+        if _ISO.match(value):  # 2026-02-11: always year-month-day
+            dt = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        else:
+            dt = date_parser.parse(value, dayfirst=dayfirst)
+    except (ValueError, OverflowError):
         return None
     if dt.tzinfo is None:
         dt = dt.replace(tzinfo=UTC)

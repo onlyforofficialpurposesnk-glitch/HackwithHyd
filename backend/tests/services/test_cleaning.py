@@ -67,3 +67,9 @@ def test_normalise_text_entities_and_invisible_chars() -> None:
     from app.services.cleaning import normalise_text
 
     assert normalise_text("Fast&nbsp;&amp;​  easy\n\tapp") == "Fast & easy app"
+
+
+def test_iso_dates_never_read_day_first() -> None:
+    data = b"feedback,date\nThe login page is slow today,2026-02-11\n"
+    row = clean_csv(data, max_rows=10).rows[0]
+    assert (row.received_at.month, row.received_at.day) == (2, 11)

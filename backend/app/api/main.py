@@ -2,6 +2,7 @@ from fastapi import APIRouter
 
 from app.api.routes import (
     feedback,
+    insights,
     items,
     login,
     private,
@@ -20,6 +21,7 @@ api_router.include_router(items.router)
 api_router.include_router(feedback.router)
 api_router.include_router(product_updates.router)
 api_router.include_router(themes.router)
+api_router.include_router(insights.router)
 
 
 if settings.FASTAPI_ENV == "development":

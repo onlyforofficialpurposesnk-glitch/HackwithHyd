@@ -93,3 +93,16 @@ def test_themes_endpoint_is_team_scoped(
 ) -> None:
     r = client.get(f"{API}/themes/", headers=normal_user_token_headers)
     assert r.status_code == 200 and r.json()["count"] == 0
+
+
+def test_insight_endpoints(
+    client: TestClient, superuser_token_headers: dict[str, str]
+) -> None:
+    h = superuser_token_headers
+    r = client.get(f"{API}/analytics", headers=h)
+    assert r.status_code == 200 and r.json()["total"] >= 1
+    # Nothing analysed in tests (Groq is mocked off), so trends say so clearly.
+    assert client.get(f"{API}/trends", headers=h).status_code == 404
+    upd = client.get(f"{API}/product-updates/", headers=h).json()["data"][0]
+    r = client.get(f"{API}/product-updates/{upd['id']}/impact", headers=h)
+    assert r.status_code == 200 and r.json()["overall"]["verdict"] == "no_data_after"

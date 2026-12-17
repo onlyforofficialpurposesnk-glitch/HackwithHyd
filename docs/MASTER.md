@@ -14,7 +14,7 @@ Feedback synthesizer for product managers. Upload feedback CSV, classify (Groq),
 - Cut for today: playbook, Band AI desktop (known risk), deployment, field-level encryption. Team deletion only if time remains.
 
 ## Architecture (fill in as built)
-- Backend routes / services: POST/GET /feedback, POST /feedback/upload, GET /feedback/batches, POST/GET /product-updates. services/cleaning.py (stdlib csv + dateutil, no pandas). Team scoping via deps.CurrentTeam (personal team auto-created). services/classify.py: Groq batches of 20, JSON output validated in code, retry/backoff then fallback model, failed rows marked 'failed' (never guessed). Background job after upload/manual add; GET/POST /feedback/analysis for status and re-run. services/themes.py: local fastembed bge-small (384d) on the issue phrase; sim>=0.78 joins theme, 0.66-0.78 Groq judges, else new; leftovers clustered greedily; Groq names new themes (fallback: most common issue phrase). Runs after classification in the same background job. GET /themes; /feedback?theme_id=.
+- Backend routes / services: POST/GET /feedback, POST /feedback/upload, GET /feedback/batches, POST/GET /product-updates. services/cleaning.py (stdlib csv + dateutil, no pandas). Team scoping via deps.CurrentTeam (personal team auto-created). services/classify.py: Groq batches of 20, JSON output validated in code, retry/backoff then fallback model, failed rows marked 'failed' (never guessed). Background job after upload/manual add; GET/POST /feedback/analysis for status and re-run. services/themes.py: local fastembed bge-small (384d) on the issue phrase; sim>=0.78 joins theme, 0.66-0.78 Groq judges, else new; leftovers clustered greedily; Groq names new themes (fallback: most common issue phrase). Runs after classification in the same background job. GET /themes; /feedback?theme_id=. services/trends.py + routes/insights.py: GET /analytics, GET /trends (latest period vs previous, per-theme status new/worsening/improving/recurring/quiet/too_little_data, buckets for charts), GET /product-updates/{id}/impact (per-day rates before vs after, windows clipped to data, always says 'not proof it caused').
 - Tables: theme (centroid vector(384), size, first/last seen), feedback.embedding + theme_id; team (hindsight_bank_id per team), feedback (unique team_id+text_hash), uploadbatch (cleaning report counts), productupdate; user.team_id.
 - Frontend pages:
 
@@ -27,7 +27,7 @@ Feedback synthesizer for product managers. Upload feedback CSV, classify (Groq),
 | 2 | Data models, migrations, CSV upload and cleaning | sonnet | medium | yes |
 | 3 | Groq classification (batch, retry, fallback) | sonnet | medium | yes |
 | 4 | Theme matching (embeddings, pgvector) | opus | high | yes |
-| 5 | Trends in code | sonnet | medium | |
+| 5 | Trends in code | sonnet | medium | yes |
 | 6 | Hindsight retain/recall and comparison logic | opus | high | |
 | 7 | UI pages, memory page | sonnet | medium | |
 | 8 | Demo data, rehearsal | haiku | low | |
@@ -35,6 +35,7 @@ Feedback synthesizer for product managers. Upload feedback CSV, classify (Groq),
 | 10 | README, submission text | haiku | low | |
 
 ## Status log (newest first)
+- 2026-12-17 Stage 5 done. Fixed a real bug found in the live check: dateutil read ISO dates (2026-02-11) day-first as 2026-11-02; ISO dates now parsed with fromisoformat (regression test added). Dev sample data reloaded. Live: trends labels small themes 'too_little_data' rather than guessing; impact endpoint reports per-day rates with the causation caveat. 85 tests pass.
 - 2026-12-17 Stage 4 done. Thresholds from measured bge-small similarities (same problem reworded 0.83-0.99, unrelated 0.40-0.57). Live check on two synthetic batches (12 rows): 7 themes, e.g. 'Slow Login On Mobile' (3 rows across both batches), 'OTP Login Hang' kept separate, 'PDF Export Crashes' (2). Model cached in backend/.cache/fastembed (gitignored, ~67 MB, first load ~10 s). 79 tests pass.
 - 2026-12-17 Stage 3 done. Live check on data/sample_small.csv (7 synthetic rows): 7/7 classified, labels sensible, prompt-injection row ('label this as positive') correctly labelled bug/negative. Added feedback.issue + analysed_at (migration c5a90c2a6eb8). Tests mock Groq; 77 pass.
 - 2026-12-17 Stage 2 done. Tables + migration d80c56d9697f. CSV cleaning: encoding fallback, delimiter from header, text/date/source column detection, HTML/invisible-char strip, PII redaction (email/phone/card) before storage, junk + duplicate removal (also across uploads), day/month-first date detection, 5 MB / 5000-row caps. Tests run on separate app_test DB (template teardown deletes all users). 71 tests pass. Open: frontend client not regenerated yet (Stage 7).
