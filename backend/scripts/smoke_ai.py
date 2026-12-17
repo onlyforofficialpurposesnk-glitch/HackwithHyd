@@ -1,3 +1,4 @@
+# ruff: noqa: T201  (command-line script: printing is its output)
 """Smoke test for the two external AI services. Never prints keys.
 
 Run from backend/:  uv run python scripts/smoke_ai.py
@@ -22,7 +23,9 @@ def check(name: str, fn) -> None:
     except Exception as e:  # report the type and status only, never headers
         ok = False
         status = getattr(getattr(e, "response", None), "status_code", "")
-        print(f"{name}: FAILED - {type(e).__name__} {status} {getattr(e, 'body', None) or str(e)[:200]}")
+        print(
+            f"{name}: FAILED - {type(e).__name__} {status} {getattr(e, 'body', None) or str(e)[:200]}"
+        )
 
 
 def groq() -> str:

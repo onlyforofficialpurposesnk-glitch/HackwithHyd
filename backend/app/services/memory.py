@@ -203,7 +203,8 @@ def process_run(
                     client, team.hindsight_bank_id, f"{theme.name}: {issues}"[:500]
                 )
             except Exception as e:  # memory down must not break analysis
-                log.warning("recall failed: %s", type(e).__name__)
+                if type(e).__name__ != "NotFoundException":  # new bank: nothing yet
+                    log.warning("recall failed: %s", type(e).__name__)
 
         payload = {
             "theme": theme.name,

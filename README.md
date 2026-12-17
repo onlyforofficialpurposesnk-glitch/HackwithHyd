@@ -1,88 +1,107 @@
-# Full Stack FastAPI Template
+# FeedbackIQ
 
-[![Test Docker Compose](../../actions/workflows/test-docker-compose.yml/badge.svg)](../../actions/workflows/test-docker-compose.yml)
-[![Test Backend](../../actions/workflows/test-backend.yml/badge.svg)](../../actions/workflows/test-backend.yml)
+**An AI feedback synthesizer that remembers.** Built for Hack With Hyderabad 4.0, "AI Agents That Learn Using Hindsight".
 
-## Technology Stack and Features
+Product teams upload customer feedback as a CSV. FeedbackIQ cleans it, classifies each item, groups items into recurring themes and tracks how those themes change over time. After every upload it **recalls what it learned before** from Hindsight Cloud, compares that with the new evidence, explains what changed, and saves an updated summary for next time. Every recommendation links to the customer feedback behind it.
 
-- ⚡ [**FastAPI**](https://fastapi.tiangolo.com) for the Python backend API.
-  - 🧰 [SQLModel](https://sqlmodel.tiangolo.com) for the Python SQL database interactions (ORM).
-  - 🔍 [Pydantic](https://docs.pydantic.dev), used by FastAPI, for the data validation and settings management.
-  - 💾 [PostgreSQL](https://www.postgresql.org) as the SQL database.
-- 🚀 [React](https://react.dev) for the frontend.
-  - 🧩 Built into the backend application and served by FastAPI on the same domain as the API.
-  - 💃 Using TypeScript, hooks, [Vite](https://vitejs.dev), and other parts of a modern frontend stack.
-  - 🎨 [Tailwind CSS](https://tailwindcss.com) and [shadcn/ui](https://ui.shadcn.com) for the frontend components.
-  - 🤖 An automatically generated frontend client.
-  - 🧪 [Playwright](https://playwright.dev) for end-to-end testing.
-  - 🦇 Dark mode support.
-- ☁️ [FastAPI Cloud](https://fastapicloud.com) for deployment.
-- 🐋 [Docker Compose](https://www.docker.com) for local services and self-hosted deployment.
-  - 📞 [Traefik](https://traefik.io) as a reverse proxy with automatic HTTPS.
-- 🔒 Secure password hashing by default.
-- 🔑 JWT (JSON Web Token) authentication.
-- 📫 Email-based password recovery.
-- ✉️ [React Email](https://react.email) for email templates.
-- 📬 [Mailpit](https://mailpit.axllent.org) for local email testing during development.
-- ✅ Tests with [Pytest](https://pytest.org).
-- 🏭 CI (continuous integration) and CD (continuous deployment) based on GitHub Actions.
+> All data in `data/demo/` is **synthetic**, written for the demo. It is not real customer feedback.
 
-### Dashboard Login
+## What happens to an upload
 
-![Dashboard login screenshot](img/login.png)
+```
+CSV ─► clean ─► classify ─► group into themes ─► compute trends ─► recall ─► compare ─► retain
+       (local)   (Groq)      (local embeddings)    (code)          (Hindsight) (Groq)   (Hindsight)
+```
 
-### Dashboard - Admin
+1. **Clean** (`backend/app/services/cleaning.py`, local). Detects the encoding, separator, feedback/date/source columns and date style (day-first or month-first). Strips HTML and invisible characters. **Removes emails, phone numbers and card numbers before anything is stored or sent anywhere.** Drops empty rows, junk rows and duplicates, including rows already uploaded before. The upload response says exactly what was kept, what was dropped and why.
+2. **Classify** (`classify.py`, Groq `openai/gpt-oss-120b`, with `qwen/qwen3-32b` as the fallback). Sends 20 items per call. Labels each item with a category, a sentiment and a short issue phrase. Answers are validated in code, and items that fail are marked "failed", never given a guessed label. Feedback text is passed as data, with a guard against prompt injection.
+3. **Themes** (`themes.py`). Embeddings come from `BAAI/bge-small-en-v1.5`, which runs **on the machine**, and are stored in pgvector. A clear match joins the existing theme and a weak match starts a new one. For borderline matches, Groq decides. Groq also names new themes.
+4. **Trends** (`trends.py`). **All numbers are computed in code**: each period is compared with the one before (new / worsening / improving / recurring / too little data), and product updates get before/after rates per day.
+5. **Memory** (`memory.py`, Hindsight Cloud, **one bank per team**). For each theme that got new feedback, the agent recalls earlier memories (recall is semantic, so it finds related issues even under a different theme name). Groq then explains what changed, using only the computed numbers, and suggests one action that must cite real feedback IDs. The IDs are checked against the database, and a recommendation with no valid ID is dropped. Finally the agent retains **one concise summary per theme per run**, never raw feedback rows.
 
-![Admin dashboard screenshot](img/dashboard.png)
+## Pages
 
-### Dashboard - Items
+| Page | What it shows |
+|---|---|
+| Dashboard | Totals, what changed in the latest upload, biggest themes |
+| Feedback | CSV upload with its cleaning report, add one item, live analysis status, filterable inbox |
+| Themes & trends | Reports per period per theme (chart), the latest period compared with the one before, how status is decided |
+| Memory | For each analysis: **what it remembered**, the new evidence (counted), **what changed**, whether the summary was saved. Includes an "ask the agent's memory" box (Hindsight reflect) |
+| Recommendations | One next step per theme, with the quoted feedback behind it |
+| Product updates | Record a change, then compare before and after, per theme, always marked "not proof that it caused the change" |
 
-![Items dashboard screenshot](img/dashboard-items.png)
+## Run it locally (macOS, Apple Silicon)
 
-### Dashboard - Dark Mode
+You need Homebrew, Docker via [Colima](https://github.com/abiosoft/colima), [uv](https://docs.astral.sh/uv/) and [Bun](https://bun.sh).
 
-![Dark mode dashboard screenshot](img/dashboard-dark.png)
+```bash
+brew install colima docker uv bun
+colima start
+```
 
-### React Email Templates
+1. **Keys.** Copy `.env.example` to `.env`, then fill in `GROQ_API_KEY` and `HINDSIGHT_API_KEY`. The Hindsight key must be a **Hindsight Cloud (memory)** key; an inference-only key is rejected. Also change every `changethis` value. `.env` is gitignored, so never commit it.
+2. **Database** (Postgres 18 + pgvector, on host port 5433):
+   ```bash
+   docker compose up -d db
+   ```
+3. **Backend:**
+   ```bash
+   cd backend
+   uv sync
+   uv run bash scripts/prestart.sh          # migrations + admin user
+   uv run python scripts/smoke_ai.py        # checks Groq + Hindsight keys (prints no secrets)
+   uv run fastapi dev app/main.py --port 8000
+   ```
+4. **Frontend** (in a second terminal):
+   ```bash
+   bun install
+   cd frontend && bun run dev
+   ```
+5. Open http://localhost:5173 and log in with `FIRST_SUPERUSER` / `FIRST_SUPERUSER_PASSWORD` from `.env`.
 
-![Email templates screenshot](img/react-email.png)
+The first analysis downloads the embedding model (about 67 MB) into `backend/.cache/fastembed`.
 
-### Mailpit - Local Email Testing
+## Demo script
 
-![Mailpit screenshot](img/mailpit.png)
+```bash
+cd backend
+uv run python scripts/demo.py reset     # clear the admin team's data and its memory bank
+uv run python scripts/demo.py load p1   # January: some login-delay complaints
+```
 
-### Interactive API Documentation
+Then in the UI:
+1. **Feedback**: upload `data/demo/period2_late_jan.csv`. Login delays jump.
+2. **Memory**: the agent recalls the January summary and says the login issue was seen before, and is now more frequent.
+3. **Product updates**: record "Faster login" on 2026-02-02. Then upload `period3_feb_after_update.csv` and click *Compare before / after*. Login reports per day fall; the page says this is not proof the update caused it.
+4. **Recommendations**: each suggestion shows the quotes it is based on.
 
-![API docs](img/docs.png)
+## Tests and eval
 
-## How to Use It
+```bash
+cd backend
+FASTAPI_ENV=development uv run pytest          # uses a separate app_test database
+uv run python scripts/eval_memory.py           # memory ON vs OFF + isolation → docs/EVAL.md
+```
 
-Click the **Use this template** button at the top of this page to create a new repository.
+The memory eval loads the same two periods into two fresh teams with separate new Hindsight banks. One team runs with recall on, the other with recall off; everything else is identical. It reports how often recurring themes are recognised, and checks that neither team's database rows nor memories leak into the other. Results are in [docs/EVAL.md](docs/EVAL.md).
 
-## Backend Development
+## Security and privacy (what is actually implemented)
 
-Backend docs: [backend/README.md](./backend/README.md).
+- Keys live only in `.env` (gitignored). gitleaks scans every commit.
+- Passwords are hashed (template defaults). JWT auth. Every query is scoped to the user's team, and each team has its own Hindsight bank.
+- Personal data (emails, phones, card-like numbers) is removed during cleaning, before storage and before any AI call.
+- Feedback text **is** sent to Groq (classification) and theme summaries **are** sent to Hindsight Cloud. Both are third parties. This is **not** end-to-end encrypted.
+- Uploads are capped (5 MB, 5,000 rows). Not production-hardened: no rate limiting, no encryption at rest beyond what Postgres and the disk provide.
 
-## Frontend Development
+## Known limitations
 
-Frontend docs: [frontend/README.md](./frontend/README.md).
+- The "what changed" sentence is written by an LLM from computed facts and can occasionally misstate a number. The numbers on the cards come from code.
+- With small data, near-duplicate themes can stay separate.
+- Analysis runs as a background task inside the API process (no job queue). After a restart mid-run, press *Retry* (or `POST /feedback/analysis`).
+- Trends and before/after comparisons show correlation in time, not cause.
 
-## Deployment
+## Project docs
 
-FastAPI Cloud deployment: [deployment.md](./deployment.md).
-
-Self-hosted deployment with Docker Compose: [deployment-docker-compose.md](./deployment-docker-compose.md).
-
-## Development
-
-General development docs: [development.md](./development.md).
-
-This includes the local FastAPI and Vite workflow, Docker Compose services, `.env` configuration, and more.
-
-## Release Notes
-
-Check the file [release-notes.md](./release-notes.md).
-
-## License
-
-The Full Stack FastAPI Template is licensed under the terms of the MIT license.
+- [docs/MASTER.md](docs/MASTER.md): decisions, architecture, stage log
+- [docs/EVAL.md](docs/EVAL.md): memory eval results
+- [docs/TEMPLATE_README.md](docs/TEMPLATE_README.md): the original FastAPI full-stack template README (MIT), which this project is built on

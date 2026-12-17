@@ -30,11 +30,12 @@ Feedback synthesizer for product managers. Upload feedback CSV, classify (Groq),
 | 5 | Trends in code | sonnet | medium | yes |
 | 6 | Hindsight retain/recall and comparison logic | opus | high | yes |
 | 7 | UI pages, memory page | sonnet | medium | yes |
-| 8 | Demo data, rehearsal | haiku | low | |
-| 9 | Eval script, isolation test | sonnet | medium | |
-| 10 | README, submission text | haiku | low | |
+| 8 | Demo data, rehearsal | haiku | low  yes |
+| 9 | Eval script, isolation test | sonnet | medium  yes |
+| 10 | README, submission text | haiku | low  yes |
 
 ## Status log (newest first)
+- 2026-12-17 Stages 8-10 done. scripts/demo.py (reset / load p1-p3 / update), services/pipeline.py, scripts/eval_memory.py -> docs/EVAL.md. Live eval run f06952: recurring themes recognised as seen before ON 2/3 vs OFF 0/4; new themes wrongly called seen before 0 in both; isolation: 0 Hindsight leaks, 0 DB leaks; eval teams and banks deleted afterwards. README rewritten for FeedbackIQ (template README moved to docs/TEMPLATE_README.md). 89 tests pass, tsc clean.
 - 2026-12-17 Stage 7 done. All six pages checked in the browser against live data; tsc, biome and production build pass. OpenCode was tried for the feedback and updates pages: Gemini returned 503 'high demand' repeatedly and the local Ollama model did not finish in ~4 min, so Claude wrote them. Note: `opencode run` needs stdin closed (< /dev/null) or it hangs.
 - 2026-12-17 Stage 6 done + demo data (data/demo, synthetic, generator make_demo_data.py). Live run on real Groq + Hindsight Cloud: P1 -> 'Slow Login On Mobile' first seen (recalled 0); P2 -> recalled 5 memories, 'seen before', 14 new reports; update recorded 2 Feb; P3 -> status improving (8 -> 4), impact 1.0/day -> 0.33/day 'fewer_reports_after' with causation caveat. Login theme coherent (23 rows). Known: LLM text once mixed a total with a period count -> prompt tightened; small themes still split (e.g. three search themes). 89 tests pass.
 - 2026-12-17 Stage 5 done. Fixed a real bug found in the live check: dateutil read ISO dates (2026-02-11) day-first as 2026-11-02; ISO dates now parsed with fromisoformat (regression test added). Dev sample data reloaded. Live: trends labels small themes 'too_little_data' rather than guessing; impact endpoint reports per-day rates with the causation caveat. 85 tests pass.
@@ -50,3 +51,4 @@ Feedback synthesizer for product managers. Upload feedback CSV, classify (Groq),
 - Background jobs run in the API process (no queue); a restart mid-run leaves rows in 'processing' until the next POST /feedback/analysis.
 - Feedback text goes to Groq and summaries to Hindsight Cloud (third parties).
 - Band AI desktop not used.
+- Eval 'recognised' uses a keyword check on the LLM's sentence (approximate); side-by-side pairs are matched by theme name, which can differ between runs.
