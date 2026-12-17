@@ -1,7 +1,7 @@
 # FeedbackIQ: master project file
 
 Hackathon: Hack With Hyderabad 4.0 (AI agents that learn using Hindsight). Owner: Bruce.
-Full plan: see FeedbackIQ_Masterplan_Mac.md (copy it into docs/ as PLAN.md). This file tracks decisions and status.
+This file is the single source of truth: decisions, architecture, stage status. (The original planning doc, FeedbackIQ_Masterplan_Mac.md, was never copied into the repo.)
 
 ## What it is
 Feedback synthesizer for product managers. Upload feedback CSV, classify (Groq), group into themes (embeddings), remember and recall theme history (Hindsight Cloud), show trends and evidence-backed recommendations.
@@ -30,9 +30,9 @@ Feedback synthesizer for product managers. Upload feedback CSV, classify (Groq),
 | 5 | Trends in code | sonnet | medium | yes |
 | 6 | Hindsight retain/recall and comparison logic | opus | high | yes |
 | 7 | UI pages, memory page | sonnet | medium | yes |
-| 8 | Demo data, rehearsal | haiku | low  yes |
-| 9 | Eval script, isolation test | sonnet | medium  yes |
-| 10 | README, submission text | haiku | low  yes |
+| 8 | Demo data, rehearsal | haiku | low | yes |
+| 9 | Eval script, isolation test | sonnet | medium | yes |
+| 10 | README, submission text | haiku | low | yes |
 
 ## Status log (newest first)
 - 2026-12-17 Stages 8-10 done. scripts/demo.py (reset / load p1-p3 / update), services/pipeline.py, scripts/eval_memory.py -> docs/EVAL.md. Live eval run f06952: recurring themes recognised as seen before ON 2/3 vs OFF 0/4; new themes wrongly called seen before 0 in both; isolation: 0 Hindsight leaks, 0 DB leaks; eval teams and banks deleted afterwards. README rewritten for FeedbackIQ (template README moved to docs/TEMPLATE_README.md). 89 tests pass, tsc clean.
