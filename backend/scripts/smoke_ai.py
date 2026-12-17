@@ -32,7 +32,8 @@ def groq() -> str:
         json={
             "model": "openai/gpt-oss-120b",
             "messages": [{"role": "user", "content": "Reply with exactly: OK"}],
-            "max_tokens": 50,
+            "max_tokens": 300,
+            "reasoning_effort": "low",
         },
         timeout=60,
     )
@@ -54,7 +55,8 @@ def hindsight() -> str:
     )
     res = client.recall(bank_id=bank, query="What did customers report about login?")
     n = len(getattr(res, "results", None) or [])
-    return f"retained and recalled from bank {bank} ({n} memories returned)"
+    client.delete_bank(bank)  # clean up the throwaway test bank
+    return f"retained and recalled from bank {bank} ({n} memories returned), then deleted it"
 
 
 check("Groq", groq)
