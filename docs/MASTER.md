@@ -23,7 +23,7 @@ Feedback synthesizer for product managers. Upload feedback CSV, classify (Groq),
 
 | # | Stage | Model | Effort | Done |
 |---|-------|-------|--------|------|
-| 1 | Setup, template running, smoke tests | haiku | low | |
+| 1 | Setup, template running, smoke tests | haiku | low | mostly (Hindsight key pending) |
 | 2 | Data models, migrations, CSV upload and cleaning | sonnet | medium | |
 | 3 | Groq classification (batch, retry, fallback) | sonnet | medium | |
 | 4 | Theme matching (embeddings, pgvector) | opus | high | |
@@ -35,7 +35,7 @@ Feedback synthesizer for product managers. Upload feedback CSV, classify (Groq),
 | 10 | README, submission text | haiku | low | |
 
 ## Status log (newest first)
-- (empty)
+- 2026-12-17 Stage 1. Installed uv + Bun, Docker via Colima. DB image switched to pgvector/pgvector:pg18 (pgvector 1.0.0 enabled), host port 5433 because 5432 is used by another local project. Migrations + admin user created; admin login verified via API. Frontend (Vite 8, Tailwind 4) renders at localhost:5173. Groq smoke test OK (openai/gpt-oss-120b). Hindsight smoke test FAILED: key is an inference-API key, needs a Hindsight Cloud key. Added backend/scripts/smoke_ai.py and hindsight-client dependency. OpenCode configured (opencode.json): Gemini gemini-3-flash-preview, backup ollama/gemma4:26b; push and .env reads denied.
 
 ## Known limitations (be honest in README)
 - Feedback text goes to Groq and summaries to Hindsight Cloud (third parties).

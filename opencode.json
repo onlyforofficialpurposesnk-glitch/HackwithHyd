@@ -1,0 +1,27 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "google/gemini-3-flash-preview",
+  "small_model": "google/gemini-3-flash-preview",
+  "permission": {
+    "edit": "allow",
+    "webfetch": "ask",
+    "external_directory": "deny",
+    "read": {
+      "*": "allow",
+      "*.env": "deny",
+      "*.env.*": "deny",
+      "*.env.example": "allow"
+    },
+    "bash": {
+      "*": "ask",
+      "git status*": "allow",
+      "git diff*": "allow",
+      "git log*": "allow",
+      "git push*": "deny",
+      "git remote*": "deny",
+      "git reset --hard*": "deny",
+      "rm -rf*": "deny",
+      "cat *.env*": "deny"
+    }
+  }
+}
