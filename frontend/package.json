@@ -47,6 +47,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "^1.57.0",
     "@biomejs/biome": "^2.6.9",
     "@hey-api/openapi-ts": "0.97.3",
     "@tanstack/router-devtools": "^1.167.4",
